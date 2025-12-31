@@ -1,8 +1,11 @@
 "use client"
 
-import { Play, Pause, Volume2, Maximize } from "lucide-react"
+import { Play } from "lucide-react"
+import { useI18n } from "@/contexts/i18n-context"
 
 export function VideoPlayer() {
+    const { t } = useI18n()
+
     return (
         <div className="flex h-full flex-col rounded-lg border border-border bg-muted">
             {/* Video Display Area */}
@@ -12,10 +15,10 @@ export function VideoPlayer() {
                         <Play className="h-10 w-10 text-primary" />
                     </div>
                     <p className="text-sm font-medium text-muted-foreground">
-                        Upload a video to begin
+                        {t("videoPlayer.placeholder")}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground/70">
-                        Supported formats: MP4, WebM, MOV
+                        {t("videoPlayer.formats")}
                     </p>
                 </div>
             </div>
@@ -37,13 +40,6 @@ export function VideoPlayer() {
                             <span>0:00</span>
                         </div>
                     </div>
-
-                    <button className="rounded-md p-2 transition-colors hover:bg-muted">
-                        <Volume2 className="h-5 w-5" />
-                    </button>
-                    <button className="rounded-md p-2 transition-colors hover:bg-muted">
-                        <Maximize className="h-5 w-5" />
-                    </button>
                 </div>
             </div>
         </div>

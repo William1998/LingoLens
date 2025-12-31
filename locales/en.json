@@ -1,0 +1,18 @@
+{
+    "header": {
+        "title": "LingoLens",
+        "uploadButton": "Upload Video"
+    },
+    "videoPlayer": {
+        "placeholder": "Upload a video to begin",
+        "formats": "Supported formats: MP4, WebM, MOV"
+    },
+    "vocabulary": {
+        "title": "AI Vocabulary Insights",
+        "subtitle": "Key terms from your video with contextual definitions"
+    },
+    "toast": {
+        "jumpingTo": "Jumping to timestamp",
+        "jumpingToTime": "Jumping to {{time}}..."
+    }
+}

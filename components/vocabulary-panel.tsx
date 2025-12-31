@@ -2,6 +2,7 @@
 
 import { Clock } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
+import { useI18n } from "@/contexts/i18n-context"
 
 export interface VocabularyWord {
     word: string
@@ -71,10 +72,12 @@ const mockVocabulary: VocabularyWord[] = [
 ]
 
 function VocabularyCard({ word }: { word: VocabularyWord }) {
+    const { t } = useI18n()
+
     const handleTimestampClick = () => {
         toast({
-            title: "Jumping to timestamp",
-            description: `Jumping to ${word.timestamp}...`,
+            title: t("toast.jumpingTo"),
+            description: t("toast.jumpingToTime", { time: word.timestamp }),
         })
     }
 
@@ -105,14 +108,16 @@ function VocabularyCard({ word }: { word: VocabularyWord }) {
 }
 
 export function VocabularyPanel() {
+    const { t } = useI18n()
+
     return (
         <div className="flex h-full flex-col rounded-lg border border-border bg-background">
             <div className="border-b border-border px-6 py-5">
                 <h2 className="font-serif text-2xl font-semibold text-foreground">
-                    AI Vocabulary Insights
+                    {t("vocabulary.title")}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                    Key terms from your video with contextual definitions
+                    {t("vocabulary.subtitle")}
                 </p>
             </div>
 

@@ -1,0 +1,18 @@
+{
+    "header": {
+        "title": "LingoLens",
+        "uploadButton": "上传视频"
+    },
+    "videoPlayer": {
+        "placeholder": "上传视频开始学习",
+        "formats": "支持格式：MP4、WebM、MOV"
+    },
+    "vocabulary": {
+        "title": "AI 词汇解析",
+        "subtitle": "从视频中提取的关键词汇及详细释义"
+    },
+    "toast": {
+        "jumpingTo": "跳转到时间戳",
+        "jumpingToTime": "正在跳转到 {{time}}..."
+    }
+}
