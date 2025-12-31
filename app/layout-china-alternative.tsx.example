@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { Toaster } from "@/components/ui/toast";
+
+// Note: Google Fonts are currently used but may be blocked in mainland China
+// For China accessibility, consider self-hosting fonts or using system fonts
+// See CHINA_ACCESSIBILITY.md for details
+
+export const metadata: Metadata = {
+  title: "LingoLens - AI-Powered Language Learning",
+  description: "Master languages through intelligent video analysis and vocabulary insights",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Google Fonts - will be blocked in mainland China */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link 
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" 
+          rel="stylesheet" 
+        />
+      </head>
+      <body className="font-sans antialiased">
+        {children}
+        <Toaster />
+      </body>
+    </html>
+  );
+}
