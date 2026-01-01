@@ -11,6 +11,9 @@
         "title": "AI 词汇解析",
         "subtitle": "从视频中提取的关键词汇及详细释义"
     },
+    "videoLibrary": {
+        "noVideos": "此分类暂无视频"
+    },
     "toast": {
         "jumpingTo": "跳转到时间戳",
         "jumpingToTime": "正在跳转到 {{time}}..."

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Toaster } from "@/components/ui/toast";
-import { I18nProvider } from "@/contexts/i18n-context";
+import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
     title: "LingoLens - AI-Powered Language Learning",
@@ -16,10 +15,7 @@ export default function RootLayout({
     return (
         <html lang="en" suppressHydrationWarning>
             <body className="font-sans antialiased" suppressHydrationWarning>
-                <I18nProvider>
-                    {children}
-                    <Toaster />
-                </I18nProvider>
+                <Providers>{children}</Providers>
             </body>
         </html>
     );

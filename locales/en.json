@@ -11,6 +11,9 @@
         "title": "AI Vocabulary Insights",
         "subtitle": "Key terms from your video with contextual definitions"
     },
+    "videoLibrary": {
+        "noVideos": "No videos in this category"
+    },
     "toast": {
         "jumpingTo": "Jumping to timestamp",
         "jumpingToTime": "Jumping to {{time}}..."
