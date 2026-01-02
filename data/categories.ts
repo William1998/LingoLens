@@ -56,6 +56,20 @@ export const CATEGORIES: CategoryInfo[] = [
         nameZh: '健康',
         color: '#84CC16', // lime
         emoji: '🧘'
+    },
+    {
+        id: 'engineering',
+        nameEn: 'Engineering',
+        nameZh: '工程',
+        color: '#6366F1', // indigo
+        emoji: '⚙️'
+    },
+    {
+        id: 'nature',
+        nameEn: 'Nature',
+        nameZh: '自然',
+        color: '#059669', // emerald
+        emoji: '🌿'
     }
 ]
 

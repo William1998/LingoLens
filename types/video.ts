@@ -7,6 +7,8 @@ export type Category =
     | 'travel'
     | 'art'
     | 'wellness'
+    | 'engineering'
+    | 'nature'
 
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced'
 
