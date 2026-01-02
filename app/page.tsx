@@ -6,7 +6,7 @@ import { Header } from "@/components/header"
 import { CategoryFilter } from "@/components/category-filter"
 import { VideoLibrary } from "@/components/video-library"
 import { EnhancedVideoPlayer } from "@/components/enhanced-video-player"
-import { VocabularyPanel } from "@/components/vocabulary-panel"
+import { ContentPanel } from "@/components/content-panel"
 import { getAllVideos } from "@/data/videos"
 import { parseSubtitles } from "@/lib/subtitle-parser"
 import type { Category, VideoMetadata, SubtitleEntry } from "@/types/video"
@@ -68,9 +68,9 @@ export default function Home() {
                 </div>
 
                 {/* Two-column layout */}
-                <div className="flex flex-1 gap-6 p-8">
-                    {/* Left: Video Player (60%) */}
-                    <div className="flex-[3]">
+                <div className="flex flex-1 gap-6 p-8 overflow-hidden">
+                    {/* Left: Video Player (60%) - Natural size, no stretching */}
+                    <div className="flex-[3] flex flex-col self-start">
                         <EnhancedVideoPlayer
                             videoUrl={`/videos/${selectedVideo.videoFile}`}
                             title={selectedVideo.title}
@@ -79,9 +79,12 @@ export default function Home() {
                         />
                     </div>
 
-                    {/* Right: Vocabulary Panel (40%) */}
-                    <div className="flex-[2]">
-                        <VocabularyPanel videoFile={selectedVideo.videoFile} />
+                    {/* Right: Content Panel (40%) - Full height, scrollable */}
+                    <div className="flex-[2] flex flex-col h-full overflow-hidden">
+                        <ContentPanel
+                            videoFile={selectedVideo.videoFile}
+                            currentTime={currentVideoTime}
+                        />
                     </div>
                 </div>
             </div>

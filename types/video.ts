@@ -60,6 +60,23 @@ export interface VocabularyData {
     words: VocabularyWord[]
 }
 
+// Transcript types
+export interface TranscriptEntry {
+    index: number
+    timestamp: string              // "2:13"
+    timeInSeconds: number          // 133.5
+    english: string                // "So peaceful."
+    chinese: string                // "很平静。"
+    vocabularyWords?: string[]     // ["peaceful"] - words from vocab
+}
+
+export interface TranscriptData {
+    videoId: string
+    extractedAt: string
+    totalEntries: number
+    entries: TranscriptEntry[]
+}
+
 
 export interface VideoMetadata {
     id: string

@@ -162,6 +162,37 @@ interface VocabularyPanelProps {
     videoFile?: string
 }
 
+interface VocabularyPanelContentProps {
+    vocabulary: VocabularyWord[]
+    videoFile: string
+}
+
+// Export content component for use in ContentPanel
+export function VocabularyPanelContent({ vocabulary, videoFile }: VocabularyPanelContentProps) {
+    const { t } = useI18n()
+
+    if (vocabulary.length === 0) {
+        return (
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div className="text-muted-foreground text-sm mb-4">
+                    {t('vocabulary.noVocabulary')}
+                </div>
+                <div className="text-xs text-muted-foreground">
+                    Run: npm run extract-vocab -- --videos={videoFile.replace(/.*\/(video-[^/]+)\.mp4$/, '$1')}
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="grid gap-3 p-4">
+            {vocabulary.map(word => (
+                <VocabularyCard key={word.word} word={word} />
+            ))}
+        </div>
+    )
+}
+
 export function VocabularyPanel({ videoFile }: VocabularyPanelProps) {
     const { t } = useI18n()
     const [vocabData, setVocabData] = useState<VocabularyData | null>(null)

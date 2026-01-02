@@ -5,11 +5,16 @@ import * as path from 'path'
 import { glob } from 'glob'
 import chalk from 'chalk'
 import { parseTTMLNode } from '../lib/subtitle-parser-node'
+import { getVideoDifficulty } from './analyze-difficulty'
 import type { Category } from '../types/video'
 
 const PUBLIC_DIR = path.join(process.cwd(), 'public')
 const VIDEOS_DIR = path.join(PUBLIC_DIR, 'videos')
 const OUTPUT_FILE = path.join(process.cwd(), 'data', 'videos.ts')
+
+// Parse command line arguments
+const args = process.argv.slice(2)
+const shouldAnalyzeDifficulty = args.includes('--analyze-difficulty')
 
 interface DiscoveredVideo {
     id: string
@@ -89,9 +94,10 @@ async function processVideo(videoPath: string): Promise<DiscoveredVideo | null> 
     // Parse subtitle to get duration and content
     let duration = 360 // default 6 minutes
     let description = 'English learning video'
+    let subtitleContent = ''
 
     try {
-        const subtitleContent = fs.readFileSync(fullSubtitlePath, 'utf-8')
+        subtitleContent = fs.readFileSync(fullSubtitlePath, 'utf-8')
         const subtitles = parseTTMLNode(subtitleContent)
 
         if (subtitles.length > 0) {
@@ -115,6 +121,12 @@ async function processVideo(videoPath: string): Promise<DiscoveredVideo | null> 
     console.log(chalk.gray(`   ✓ ${title}`))
     console.log(chalk.gray(`   ✓ Duration: ${duration}s`))
 
+    // Determine difficulty
+    let difficulty: 'beginner' | 'intermediate' | 'advanced' = 'intermediate'
+    if (shouldAnalyzeDifficulty && subtitleContent) {
+        difficulty = await getVideoDifficulty(subtitlePath, subtitleContent) as any
+    }
+
     return {
         id: videoId,
         title,
@@ -122,7 +134,7 @@ async function processVideo(videoPath: string): Promise<DiscoveredVideo | null> 
         videoFile: videoPath.replace(/\\/g, '/'),
         subtitleFile: subtitlePath.replace(/\\/g, '/'),
         duration,
-        difficulty: 'intermediate', // Default, can be customized later
+        difficulty,
         description
     }
 }

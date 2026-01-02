@@ -36,9 +36,19 @@ export function parseTTMLNode(content: string): SubtitleEntry[] {
 
             if (!begin || !end) continue
 
-            // Extract text content, handling <br> tags properly
+            // Extract text content, handling <br> tags and mixed content
             let text = ''
-            if (typeof p['#text'] === 'string') {
+
+            // Check if paragraph has mixed content (text and br tags)
+            if (Array.isArray(p['#text'])) {
+                // Mixed content: ['text', {br}, 'more text']
+                text = p['#text'].map((item: any) => {
+                    if (typeof item === 'string') return item
+                    if (item === null || item === undefined) return ''
+                    // br tag or other element - treat as space
+                    return ' '
+                }).join('')
+            } else if (typeof p['#text'] === 'string') {
                 text = p['#text']
             } else if (p.span) {
                 // Handle nested span elements
@@ -49,15 +59,13 @@ export function parseTTMLNode(content: string): SubtitleEntry[] {
                     return ''
                 }).join(' ')
             } else if (p.br) {
-                // Handle <br> tags - they should become spaces
-                const content = typeof p === 'object' ? JSON.stringify(p) : String(p)
-                // Replace br tags with spaces
-                text = content.replace(/<br\s*\/?>/gi, ' ')
+                // Just a br tag - treat as space
+                text = ' '
             }
 
             // Clean up text: replace <br> with space, collapse multiple spaces
             text = text
-                .replace(/<br\s*\/?>/gi, ' ')  // Replace all br tags with space
+                .replace(/<br\s*\/?>/gi, ' ')  // Replace any remaining br tags
                 .replace(/\s+/g, ' ')           // Collapse multiple spaces
                 .trim()
 
