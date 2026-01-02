@@ -9,6 +9,7 @@
     "lint": "next lint",
     "extract-vocab": "tsx scripts/extract-vocabulary.ts",
     "extract-vocab:dry-run": "tsx scripts/extract-vocabulary.ts --dry-run",
+    "discover-videos": "tsx scripts/discover-videos.ts",
     "analyze-difficulty": "tsx scripts/analyze-difficulty.ts"
   },
   "dependencies": {

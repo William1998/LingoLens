@@ -1,0 +1,1 @@
+Get-ChildItem -Filter "*.f399.mp4" | ForEach-Object { $basename = $_.Name -replace '\.f399\.mp4$', ''; $webmFile = "$basename.f251.webm"; if (Test-Path $webmFile) { Write-Host "Merging: $basename"; ffmpeg -i $_.Name -i $webmFile -c:v copy -c:a aac "$basename.mp4" } else { Write-Host "WEBM not found for: $basename" } }

@@ -30,11 +30,22 @@ import type { SubtitleEntry, VocabularyWord, VocabularyData } from '../types/vid
 const args = process.argv.slice(2)
 const isDryRun = args.includes('--dry-run')
 const forceReprocess = args.includes('--force')
-const selectedVideosArg = args.find(arg => arg.startsWith('--videos='))
-const selectedCategoryArg = args.find(arg => arg.startsWith('--category='))
 
+// Handle --videos=val or --videos val
+const selectedVideosArg = args.find(arg => arg.startsWith('--videos='))
 const selectedVideos = selectedVideosArg?.split('=')[1]?.split(',') || []
-const selectedCategory = selectedCategoryArg?.split('=')[1]
+
+// Handle --category=val or --category val
+let selectedCategory: string | undefined
+const categoryArgIndex = args.findIndex(arg => arg === '--category' || arg.startsWith('--category='))
+if (categoryArgIndex !== -1) {
+    const categoryArg = args[categoryArgIndex]
+    if (categoryArg.startsWith('--category=')) {
+        selectedCategory = categoryArg.split('=')[1]
+    } else if (categoryArgIndex + 1 < args.length) {
+        selectedCategory = args[categoryArgIndex + 1]
+    }
+}
 
 // Configuration
 const PUBLIC_DIR = path.join(process.cwd(), 'public')
