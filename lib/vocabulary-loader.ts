@@ -27,16 +27,17 @@ export async function loadVocabulary(videoId: string): Promise<VocabularyData | 
 }
 
 /** 
- * Direct file load (for client-side)
- * Tries to load from the same directory as the video
+ * Load vocabulary file directly from public folder
+ * @param videoFile - The video file path (e.g., "food/video-food-001.mp4")
  */
-export async function loadVocabularyDirect(videoPath: string): Promise<VocabularyData | null> {
+export async function loadVocabularyForVideo(videoFile: string): Promise<VocabularyData | null> {
     try {
-        // Replace video extension with .vocab.json
-        const vocabPath = videoPath.replace(/\.(mp4|webm|mov)$/, '.vocab.json')
+        // Construct vocab path: replace .mp4/.webm with .vocab.json
+        const vocabPath = `/videos/${videoFile.replace(/\.(mp4|webm|mov)$/, '.vocab.json')}`
 
         const response = await fetch(vocabPath)
         if (!response.ok) {
+            console.warn(`Vocabulary not found: ${vocabPath}`)
             return null
         }
 

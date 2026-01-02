@@ -29,36 +29,47 @@ export function parseTTMLNode(content: string): SubtitleEntry[] {
 
         const paragraphs = Array.isArray(div.p) ? div.p : [div.p]
 
-        paragraphs.forEach((p: any, index: number) => {
-            if (!p) return
+        // Process each <p> element
+        for (const p of paragraphs) {
+            const begin = p['@_begin'] || p['@_b']
+            const end = p['@_end'] || p['@_e']
 
-            const begin = p['@_begin']
-            const end = p['@_end']
+            if (!begin || !end) continue
 
-            // Extract text content, handling <br> tags
+            // Extract text content, handling <br> tags properly
             let text = ''
-            if (typeof p === 'string') {
-                text = p
-            } else if (p['#text']) {
+            if (typeof p['#text'] === 'string') {
                 text = p['#text']
-            } else if (Array.isArray(p['#text'])) {
-                text = p['#text'].join(' ')
-            } else if (typeof p === 'object') {
-                // Handle complex content with br tags
-                text = extractTextFromNode(p)
+            } else if (p.span) {
+                // Handle nested span elements
+                const spans = Array.isArray(p.span) ? p.span : [p.span]
+                text = spans.map((span: any) => {
+                    if (typeof span === 'string') return span
+                    if (span['#text']) return span['#text']
+                    return ''
+                }).join(' ')
+            } else if (p.br) {
+                // Handle <br> tags - they should become spaces
+                const content = typeof p === 'object' ? JSON.stringify(p) : String(p)
+                // Replace br tags with spaces
+                text = content.replace(/<br\s*\/?>/gi, ' ')
             }
 
-            text = text.trim()
+            // Clean up text: replace <br> with space, collapse multiple spaces
+            text = text
+                .replace(/<br\s*\/?>/gi, ' ')  // Replace all br tags with space
+                .replace(/\s+/g, ' ')           // Collapse multiple spaces
+                .trim()
 
-            if (begin && end && text) {
-                entries.push({
-                    index: index + 1,
-                    startTime: parseTimeExpression(begin),
-                    endTime: parseTimeExpression(end),
-                    text: cleanText(text),
-                })
-            }
-        })
+            if (!text) continue;
+
+            entries.push({
+                index: entries.length + 1, // Use current length for index
+                startTime: parseTimeExpression(begin),
+                endTime: parseTimeExpression(end),
+                text: cleanText(text),
+            })
+        }
 
         return entries.sort((a, b) => a.startTime - b.startTime)
     } catch (error) {

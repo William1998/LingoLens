@@ -35,8 +35,15 @@ export interface VocabularyWord {
 
     // Context from subtitle
     sentenceContext: string         // Full sentence containing the word
-    timestamp: string               // Formatted "MM:SS"
-    timeInSeconds: number          // Time in seconds when word appears
+    timestamp: string               // Formatted "MM:SS" (first occurrence)
+    timeInSeconds: number          // Time in seconds (first occurrence)
+
+    // Multiple occurrences support
+    allTimestamps?: Array<{
+        timestamp: string
+        timeInSeconds: number
+        sentenceContext: string
+    }>
 
     // Optional fields
     example?: string                // Additional example sentence

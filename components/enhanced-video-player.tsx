@@ -79,6 +79,22 @@ export function EnhancedVideoPlayer({
         }
     }
 
+    // Listen for seek events from vocabulary panel
+    useEffect(() => {
+        const handleSeekToTime = (event: CustomEvent) => {
+            const { time } = event.detail
+            if (videoRef.current) {
+                videoRef.current.currentTime = time
+                videoRef.current.play()
+            }
+        }
+
+        window.addEventListener('seekToTime', handleSeekToTime as EventListener)
+        return () => {
+            window.removeEventListener('seekToTime', handleSeekToTime as EventListener)
+        }
+    }, [])
+
     // Video event handlers
     useEffect(() => {
         const video = videoRef.current

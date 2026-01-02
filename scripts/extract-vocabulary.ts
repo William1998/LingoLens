@@ -271,31 +271,87 @@ IMPORTANT: Return ONLY the JSON, no additional text or code blocks.`
 }
 
 /**
- * Match extracted words to subtitle timestamps
+ * Match extracted words to subtitle timestamps and find all occurrences
  */
 function matchWordsToTimestamps(
     words: VocabularyWord[],
     subtitles: SubtitleEntry[]
 ): VocabularyWord[] {
+    // Load Oxford 5000 word list for CEFR validation
+    let oxfordWords: Map<string, string> = new Map()
+    try {
+        const oxfordPath = path.join(process.cwd(), 'data', 'full-word.json')
+        if (fs.existsSync(oxfordPath)) {
+            const oxfordData = JSON.parse(fs.readFileSync(oxfordPath, 'utf-8'))
+            // Build lookup map: word -> CEFR level
+            for (const entry of oxfordData) {
+                if (entry.value?.word && entry.value?.level) {
+                    oxfordWords.set(entry.value.word.toLowerCase(), entry.value.level)
+                }
+            }
+            console.log(chalk.gray(`   Loaded ${oxfordWords.size} Oxford 5000 words for CEFR validation`))
+        }
+    } catch (error) {
+        console.warn(chalk.yellow('   Could not load Oxford 5000 word list, using AI levels'))
+    }
+
     return words.map(word => {
-        // Find the subtitle containing this word's sentence context
+        // Validate CEFR level against Oxford 5000
+        const oxfordLevel = oxfordWords.get(word.word.toLowerCase())
+        if (oxfordLevel && oxfordLevel !== word.cefrLevel) {
+            console.log(chalk.yellow(`   Updating "${word.word}" CEFR: ${word.cefrLevel} -> ${oxfordLevel} (Oxford)`))
+            word.cefrLevel = oxfordLevel as any
+        }
+
+        // Find ALL occurrences of this word in subtitles
+        const allOccurrences: Array<{
+            timestamp: string
+            timeInSeconds: number
+            sentenceContext: string
+        }> = []
+
+        const wordLower = word.word.toLowerCase()
+
+        for (const subtitle of subtitles) {
+            const textLower = subtitle.text.toLowerCase()
+            // Check if word appears in this subtitle (whole word match)
+            const regex = new RegExp(`\\b${wordLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
+            if (regex.test(textLower)) {
+                allOccurrences.push({
+                    timestamp: formatTimestamp(subtitle.startTime),
+                    timeInSeconds: subtitle.startTime,
+                    sentenceContext: subtitle.text
+                })
+            }
+        }
+
+        if (allOccurrences.length > 0) {
+            // Use first occurrence as primary
+            const first = allOccurrences[0]
+            return {
+                ...word,
+                timestamp: first.timestamp,
+                timeInSeconds: first.timeInSeconds,
+                sentenceContext: first.sentenceContext,
+                allTimestamps: allOccurrences.length > 1 ? allOccurrences : undefined
+            }
+        }
+
+        // Fallback: try to find by sentence context match
         const subtitle = subtitles.find(s =>
             s.text.includes(word.sentenceContext) ||
             word.sentenceContext.includes(s.text)
         )
 
         if (subtitle) {
-            const timeInSeconds = subtitle.startTime
-            const timestamp = formatTimestamp(timeInSeconds)
-
             return {
                 ...word,
-                timestamp,
-                timeInSeconds,
+                timestamp: formatTimestamp(subtitle.startTime),
+                timeInSeconds: subtitle.startTime,
             }
         }
 
-        // Fallback: assign to first occurrence
+        // Final fallback
         return {
             ...word,
             timestamp: '0:00',

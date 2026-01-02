@@ -1,15 +1,16 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Clock, Book, ExternalLink } from "lucide-react"
+import { Clock, Book } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { useI18n } from "@/contexts/i18n-context"
-import { loadVocabulary } from "@/lib/vocabulary-loader"
+import { loadVocabularyForVideo } from "@/lib/vocabulary-loader"
 import type { VocabularyWord, VocabularyData } from "@/types/video"
 
-function VocabularyCard({ word, videoId }: { word: VocabularyWord; videoId: string }) {
+function VocabularyCard({ word }: { word: VocabularyWord }) {
     const { t } = useI18n()
     const [isExpanded, setIsExpanded] = useState(false)
+    const [currentTimestampIndex, setCurrentTimestampIndex] = useState(0)
 
     // Helper to get color for CEFR level
     const getLevelColor = (level: string) => {
@@ -18,28 +19,56 @@ function VocabularyCard({ word, videoId }: { word: VocabularyWord; videoId: stri
         return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
     }
 
+    // Get current timestamp to display
+    const getCurrentTimestamp = () => {
+        if (word.allTimestamps && word.allTimestamps.length > 0) {
+            return word.allTimestamps[currentTimestampIndex]
+        }
+        return {
+            timestamp: word.timestamp,
+            timeInSeconds: word.timeInSeconds,
+            sentenceContext: word.sentenceContext
+        }
+    }
+
+    const currentOccurrence = getCurrentTimestamp()
+    const totalOccurrences = word.allTimestamps ? word.allTimestamps.length : 1
+
     const handleTimestampClick = (e: React.MouseEvent) => {
         e.stopPropagation()
-        // Dispatch custom event for video player to catch
+
+        // Jump to current timestamp
         const event = new CustomEvent('seekToTime', {
-            detail: { time: word.timeInSeconds }
+            detail: { time: currentOccurrence.timeInSeconds }
         })
         window.dispatchEvent(event)
 
+        // Cycle to next timestamp for next click
+        if (totalOccurrences > 1) {
+            setCurrentTimestampIndex((prev) => (prev + 1) % totalOccurrences)
+        }
+
         toast({
             title: t("toast.jumpingTo"),
-            description: t("toast.jumpingToTime", { time: word.timestamp }),
+            description: totalOccurrences > 1
+                ? `${currentOccurrence.timestamp} (${currentTimestampIndex + 1}/${totalOccurrences})`
+                : currentOccurrence.timestamp,
         })
+    }
+
+    const handleCardClick = () => {
+        // Toggle expansion but don't cycle timestamp
+        setIsExpanded(!isExpanded)
     }
 
     return (
         <div
             className="group cursor-pointer rounded-lg border border-border bg-background p-4 transition-all hover:border-primary/30 hover:shadow-md"
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={handleCardClick}
         >
             <div className="mb-2 flex items-start justify-between">
-                <div>
-                    <div className="flex items-center gap-2">
+                <div className="flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
                             {word.word}
                         </h3>
@@ -49,6 +78,11 @@ function VocabularyCard({ word, videoId }: { word: VocabularyWord; videoId: stri
                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${getLevelColor(word.cefrLevel)}`}>
                             {word.cefrLevel}
                         </span>
+                        {totalOccurrences > 1 && (
+                            <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                                {totalOccurrences}x
+                            </span>
+                        )}
                     </div>
                     <p className="mt-0.5 text-sm text-muted-foreground">
                         {word.phonetic}
@@ -56,10 +90,16 @@ function VocabularyCard({ word, videoId }: { word: VocabularyWord; videoId: stri
                 </div>
                 <button
                     onClick={handleTimestampClick}
-                    className="flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1.5 text-xs font-medium transition-all hover:bg-primary hover:text-primary-foreground"
+                    className="flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1.5 text-xs font-medium transition-all hover:bg-primary hover:text-primary-foreground shrink-0"
+                    title={totalOccurrences > 1 ? `Click to cycle through ${totalOccurrences} occurrences` : 'Jump to timestamp'}
                 >
                     <Clock className="h-3.5 w-3.5" />
-                    {word.timestamp}
+                    <span>{currentOccurrence.timestamp}</span>
+                    {totalOccurrences > 1 && (
+                        <span className="text-[10px] opacity-70">
+                            {currentTimestampIndex + 1}/{totalOccurrences}
+                        </span>
+                    )}
                 </button>
             </div>
 
@@ -67,16 +107,21 @@ function VocabularyCard({ word, videoId }: { word: VocabularyWord; videoId: stri
                 {word.definition}
             </p>
 
-            {/* Context Section (Expanded by default if few words, or strictly on click) */}
-            <div className={`grid transition-[grid-template-rows] duration-200 ease-out ${isExpanded ? 'grid-rows-[1fr] mt-3' : 'grid-rows-[0fr]'}`}>
-                <div className="overflow-hidden">
+            {/* Context Section */}
+            {isExpanded && (
+                <div className="mt-3">
                     <div className="rounded-md bg-muted/50 p-3 text-sm">
                         <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                             <Book className="h-3 w-3" />
                             {t("vocabulary.context")}
+                            {totalOccurrences > 1 && (
+                                <span className="text-[10px] font-normal opacity-70">
+                                    (showing {currentTimestampIndex + 1}/{totalOccurrences})
+                                </span>
+                            )}
                         </div>
                         <p className="italic text-foreground/80 leading-relaxed">
-                            "{word.sentenceContext}"
+                            "{highlightWord(currentOccurrence.sentenceContext, word.word)}"
                         </p>
                         {word.englishDefinition && (
                             <div className="mt-2 border-t border-border/50 pt-2">
@@ -85,7 +130,7 @@ function VocabularyCard({ word, videoId }: { word: VocabularyWord; videoId: stri
                         )}
                     </div>
                 </div>
-            </div>
+            )}
 
             {!isExpanded && (
                 <div className="mt-2 flex justify-center">
@@ -94,51 +139,49 @@ function VocabularyCard({ word, videoId }: { word: VocabularyWord; videoId: stri
             )}
         </div>
     )
+
+    // Helper function to highlight the word in context
+    function highlightWord(context: string, wordToHighlight: string): React.ReactNode {
+        const regex = new RegExp(`(\\b${wordToHighlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b)`, 'gi')
+        const parts = context.split(regex)
+
+        return parts.map((part, index) => {
+            if (regex.test(part)) {
+                return (
+                    <span key={index} className="bg-yellow-200 dark:bg-yellow-700/50 px-0.5 rounded">
+                        {part}
+                    </span>
+                )
+            }
+            return part
+        })
+    }
 }
 
 interface VocabularyPanelProps {
-    videoId?: string
+    videoFile?: string
 }
 
-export function VocabularyPanel({ videoId }: VocabularyPanelProps) {
+export function VocabularyPanel({ videoFile }: VocabularyPanelProps) {
     const { t } = useI18n()
     const [vocabData, setVocabData] = useState<VocabularyData | null>(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(false)
 
     useEffect(() => {
-        if (!videoId) return
+        if (!videoFile) return
 
         async function fetchVocab() {
+            if (!videoFile) return // Type guard
+
             setLoading(true)
             setError(false)
             try {
-                // Try to load local JSON file
-                // In production this might be an API call, but for MVP we load static JSON
-                // generated by the extraction script
-
-                // Construct path relative to public/videos/
-                // We assume the videoId maps to a file path structure we know
-                // Ideally `videoId` would be passed along with the full path URL, 
-                // but since we only have ID, we might need a mapping lookup or a prop
-
-                // For now, let's try to fetch from the known location pattern
-                // Since we don't have the category here, we might need to rely on the loadVocabulary utility
-                // which might need updating if it needs category.
-
-                // TEMPORARY: For MVP demo, check logic.
-                // The loadVocabulary function assumes /api/vocabulary which we haven't built.
-                // Let's rely on direct fetching if we know the path, or pass the full video object.
-                // Assuming videoId logic is handled elsewhere or we fetch the file directly.
-
-                // Actually, let's assume successful load for now or empty
-                if (videoId) {
-                    const data = await loadVocabulary(videoId)
-                    if (data) {
-                        setVocabData(data)
-                    } else {
-                        setError(true)
-                    }
+                const data = await loadVocabularyForVideo(videoFile)
+                if (data) {
+                    setVocabData(data)
+                } else {
+                    setError(true)
                 }
             } catch (err) {
                 console.error(err)
@@ -149,9 +192,9 @@ export function VocabularyPanel({ videoId }: VocabularyPanelProps) {
         }
 
         fetchVocab()
-    }, [videoId])
+    }, [videoFile])
 
-    if (!videoId) {
+    if (!videoFile) {
         return (
             <div className="flex h-full flex-col items-center justify-center rounded-lg border border-border bg-background p-6 text-center text-muted-foreground">
                 <p>Select a video to see vocabulary</p>
@@ -201,7 +244,7 @@ export function VocabularyPanel({ videoId }: VocabularyPanelProps) {
                 )}
 
                 {!loading && vocabData && vocabData.words.map((word, index) => (
-                    <VocabularyCard key={index} word={word} videoId={videoId} />
+                    <VocabularyCard key={index} word={word} />
                 ))}
             </div>
         </div>

@@ -81,7 +81,7 @@ export default function Home() {
 
                     {/* Right: Vocabulary Panel (40%) */}
                     <div className="flex-[2]">
-                        <VocabularyPanel videoId={selectedVideo.id} />
+                        <VocabularyPanel videoFile={selectedVideo.videoFile} />
                     </div>
                 </div>
             </div>
