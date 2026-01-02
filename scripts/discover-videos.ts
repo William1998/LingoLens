@@ -146,13 +146,11 @@ function generateTitle(filename: string, category: string): string {
     if (match) {
         const [, cat, num] = match
         const categoryName = cat.charAt(0).toUpperCase() + cat.slice(1)
-        return `BBC Learning English - ${categoryName} ${num.padStart(3, '0')}`
+        return `${categoryName} ${num.padStart(3, '0')}`
     }
 
-    // Fallback: capitalize filename
-    return filename
-        .replace(/-/g, ' ')
-        .replace(/\b\w/g, c => c.toUpperCase())
+    // Fallback: remove .mp4 extension
+    return filename.replace('.mp4', '')
 }
 
 function generateVideosFile(videos: DiscoveredVideo[]): void {

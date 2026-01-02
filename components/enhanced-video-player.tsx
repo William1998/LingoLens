@@ -1,5 +1,3 @@
-"use client"
-
 import { useState, useRef, useEffect } from "react"
 import { Play, Pause, Volume2, VolumeX, Maximize, Settings } from "lucide-react"
 import type { SubtitleEntry } from "@/types/video"
@@ -12,7 +10,7 @@ interface EnhancedVideoPlayerProps {
     onTimeUpdate?: (currentTime: number) => void
 }
 
-const PLAYBACK_SPEEDS = [0.5, 1, 1.5, 2]
+const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.5]
 
 export function EnhancedVideoPlayer({
     videoUrl,
