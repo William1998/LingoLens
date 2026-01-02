@@ -26,15 +26,31 @@ export interface SubtitleEntry {
 }
 
 export interface VocabularyWord {
-    word: string
-    phonetic: string
-    definition: string
-    timestamp: string       // formatted "MM:SS"
-    timeInSeconds: number
-    sentenceContext?: string
-    sentenceStartTime?: number
-    sentenceEndTime?: number
+    word: string                    // The word or phrase
+    phonetic: string                // IPA pronunciation (UK)
+    definition: string              // Chinese definition
+    englishDefinition?: string      // Optional English definition
+    partOfSpeech: string           // n., v., adj., etc.
+    cefrLevel: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'  // Difficulty level
+
+    // Context from subtitle
+    sentenceContext: string         // Full sentence containing the word
+    timestamp: string               // Formatted "MM:SS"
+    timeInSeconds: number          // Time in seconds when word appears
+
+    // Optional fields
+    example?: string                // Additional example sentence
+    synonyms?: string[]            // Synonyms for learning
 }
+
+export interface VocabularyData {
+    videoId: string
+    extractedAt: string            // ISO timestamp
+    difficulty: string             // Video difficulty level
+    totalWords: number
+    words: VocabularyWord[]
+}
+
 
 export interface VideoMetadata {
     id: string
