@@ -59,13 +59,16 @@ async function main() {
 
     // Test API connection
     if (!isDryRun) {
-        console.log(chalk.gray('Testing Gemini API connection...'))
+        console.log(chalk.gray('Testing AI connection...'))
         const connected = await testConnection()
         if (!connected) {
-            console.log(chalk.red('❌ API connection failed. Check your GEMINI_API_KEY'))
+            console.log(chalk.red('❌ API connection failed. Check your OPENAI_API_KEY or GEMINI_API_KEY'))
             process.exit(1)
         }
-        console.log(chalk.green('✅ API connection successful\n'))
+
+        // Show which provider is active
+        const { getActiveProvider } = await import('../lib/ai-client')
+        console.log(chalk.green(`✅ Connected using: ${getActiveProvider()}\n`))
     }
 
     // Find all TTML files

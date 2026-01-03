@@ -13,7 +13,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'business/video-biz-001.ttml',
         duration: 372,
         difficulty: 'intermediate',
-        description: `This BBC Six Minute English episode explores why work can feel exhausting and how to describe unhappy or stressful jobs in English. You'll learn practical vocabulary for talking about pace, burnout, and job satisfaction, plus a simple quiz about the worst UK job.`,
+        description: `Explore why work can make people unhappy and learn practical English phrases to describe stress, burnout, and boring jobs. The BBC Six Minute English discussion links fast-paced British work culture to mood at work and includes a quick quiz to help learners talk about jobs in English.`,
         thumbnailUrl: '/videos/business/video-biz-001.jpg'
     },
     {
@@ -24,7 +24,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-001.ttml',
         duration: 306,
         difficulty: 'intermediate',
-        description: `In 1990, the Italian government enlisted top engineers`,
+        description: `Discover how engineers saved the Leaning Tower of Pisa by solving a stubborn problem rooted in marshy ground and a shaky three-meter foundation. This engaging story blends history, science, and English vocabulary as we move from 12th-century construction to 1990 computer models that predicted the tilt and guided safe stabilization.`,
         thumbnailUrl: '/videos/engineering/video-engineering-001.jpg'
     },
     {
@@ -35,7 +35,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-002.ttml',
         duration: 311,
         difficulty: 'intermediate',
-        description: `High above the floor of Nevada’s Black Canyon,`,
+        description: `This video tells the story of the Hoover Dam, a massive arch-gravity dam on the Colorado River built to provide water and power to the growing Southwest. Learn how seven states cooperated, how workers came seeking jobs during the Great Depression, and how this engineering feat reshaped communities like Boulder City.`,
         thumbnailUrl: '/videos/engineering/video-engineering-002.jpg'
     },
     {
@@ -46,7 +46,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-003.ttml',
         duration: 305,
         difficulty: 'intermediate',
-        description: `This video explains the idea of mile-high skyscrapers and the questions engineers ask to make them real. You'll learn how foundations, gravity, and strong concrete with steel fibers help today’s towers like the Burj Khalifa stand tall.`,
+        description: `This video explains how engineers push skyscrapers higher, from Frank Lloyd Wright’s mile-high idea in 1956 to today’s mega-towers like the Jeddah Tower. It also explains why strong foundations and smart materials such as reinforced concrete and steel fibers are needed to keep these huge buildings from sinking or tipping over.`,
         thumbnailUrl: '/videos/engineering/video-engineering-003.jpg'
     },
     {
@@ -101,7 +101,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-008.ttml',
         duration: 338,
         difficulty: 'intermediate',
-        description: `This video tells the story of the Channel Tunnel, the underwater railway linking England and France, and how bold plans became a real three-tunnel system. It's great for language learners, introducing new terms like tunnel boring machine and private funding while sharing a gripping history of engineering, cooperation, and overcoming challenges.`,
+        description: `This video tells the story of the Channel Tunnel, the bold link under the English Channel that finally connects France and Britain. Learn how engineers used new machines, battled water and rock, and worked across borders with private funding in the 1980s to turn a long sea crossing into a safe, fast tunnel.`,
         thumbnailUrl: '/videos/engineering/video-engineering-008.jpg'
     },
     {
@@ -112,7 +112,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-009.ttml',
         duration: 367,
         difficulty: 'intermediate',
-        description: `By the end of the 20th century,`,
+        description: `This video shows how skyscrapers got taller, from heavy bricks to light steel and smart outer frames. It explains Fazlur Rahman Khan's tubular design, an outside steel and concrete shell that helps buildings resist wind and reach new heights, like Dubai's Burj Khalifa.`,
         thumbnailUrl: '/videos/engineering/video-engineering-009.jpg'
     },
     {
@@ -134,7 +134,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-011.ttml',
         duration: 297,
         difficulty: 'intermediate',
-        description: `Towering 85 meters above the Norwegian countryside,`,
+        description: `This video explains how engineered wood like glulam and cross-laminated timber enables tall buildings, such as Norway's Mjøstårnet, to reach new heights. It's an accessible English lesson that introduces simple vocabulary about construction, strength, and green architecture.`,
         thumbnailUrl: '/videos/engineering/video-engineering-011.jpg'
     },
     {
@@ -145,7 +145,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-012.ttml',
         duration: 337,
         difficulty: 'intermediate',
-        description: `In 2018, a single power plant produced more energy`,
+        description: `This video explains China's Three Gorges Dam, the world's largest hydroelectric plant, and how flowing water becomes electricity. You’ll learn simple words like turbine, penstock, and generator, and see why hydro power helps with energy and flood control, while also hearing about the people affected by building the dam.`,
         thumbnailUrl: '/videos/engineering/video-engineering-012.jpg'
     },
     {
@@ -178,7 +178,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-015.ttml',
         duration: 332,
         difficulty: 'intermediate',
-        description: `As soon as Pharaoh Khufu ascended the throne circa 2575 BCE,`,
+        description: `Discover how the Great Pyramid of Giza was built in about 20 years under architect Hemiunu, a project that stood as the world’s tallest manmade structure for more than 3,800 years. This engaging summary also helps language learners pick up practical vocabulary about ancient labor, tools, quarrying, and monumental architecture.`,
         thumbnailUrl: '/videos/engineering/video-engineering-015.jpg'
     },
     {
@@ -211,7 +211,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-018.ttml',
         duration: 316,
         difficulty: 'intermediate',
-        description: `This video explains the making of Chandigarh, a modern city built to symbolize India's hopeful future after gaining independence. It covers the struggles with a tight budget, village displacement, and the bold design work of Mayer and Le Corbusier, who redefined urban planning with simple, functional architecture.`,
+        description: `This video explains how India, newly independent in 1947, aimed to unite the country by building Chandigarh, a modern city meant to symbolize hope for the future. Follow how architects Albert Mayer and Le Corbusier shaped Chandigarh with a clear, functional design and plain concrete, despite a tight budget and the displacement of villages.`,
         thumbnailUrl: '/videos/engineering/video-engineering-018.jpg'
     },
     {
@@ -222,7 +222,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-019.ttml',
         duration: 330,
         difficulty: 'intermediate',
-        description: `Discover Cappadocia's dramatic fairy chimneys and the hidden underground cities carved into soft rock by ancient builders. This captivating mix of geology and history is a perfect way for language learners to expand their English vocabulary and practice travel-related expressions.`,
+        description: `Cappadocia's fairy chimneys and its vast underground cities reveal how geology and ancient engineering created one of the world's most extraordinary landscapes. This video is ideal for English learners, offering clear everyday language while you explore history, geography, and the clever ways people carved life underground.`,
         thumbnailUrl: '/videos/engineering/video-engineering-019.jpg'
     },
     {
