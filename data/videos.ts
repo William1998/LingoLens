@@ -233,7 +233,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'food/video-food-001.ttml',
         duration: 368,
         difficulty: 'intermediate',
-        description: `Chocolate bars and ice cream can be as addictive as drugs. Now learn the science behind food cravings.`,
+        description: `This BBC Learning English News Review asks whether ultra-processed foods like chocolate bars and ice cream are addictive and whether they should come with warning labels. It highlights key vocabulary such as addictive, labelled, and tackle, with simple explanations and examples to help Chinese learners improve their English.`,
         thumbnailUrl: '/videos/food/video-food-001.jpg'
     },
     {
@@ -255,7 +255,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'wellness/video-wellness-001.ttml',
         duration: 323,
         difficulty: 'intermediate',
-        description: `Imagine your body as a fortress – this video reveals the incredible immune system, your ultimate defense against illness and invaders. Learn fascinating scientific English and expand your vocabulary as you discover how your body bravely protects you every day.`,
+        description: `Meet your immune system, your body's defense against illness and disease. White blood cells, or leukocytes, patrol your blood and lymph, spot invaders by their antigens, and fight them with cells like macrophages and dendritic cells.`,
         thumbnailUrl: '/videos/wellness/video-wellness-001.jpg'
     }
 ]

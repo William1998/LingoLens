@@ -95,9 +95,9 @@ async function main() {
         else if (result === 'skipped') skipped++
         else failed++
 
-        // Add delay to avoid rate limiting
+        // Add delay to avoid rate limiting (3 seconds between requests)
         if (!isDryRun && result === 'processed') {
-            await delay(1000)
+            await delay(3000)
         }
     }
 
@@ -199,6 +199,7 @@ ${transcriptText.substring(0, 2000)} ${transcriptText.length > 2000 ? '...' : ''
 - Be concise and clear
 - Use simple, engaging language
 - IMPORTANT: Do NOT use backticks (\`) in your response
+- IMPORTANT: Do NOT repeat program names (e.g., "BBC Learning English", "6 Minute English") - just say "This video" instead
 
 Return ONLY the 2-sentence description text, no extra formatting.
 `.trim()
