@@ -3,7 +3,7 @@
 /**
  * Generate AI Descriptions for Videos
  * 
- * Creates engaging 2-3 sentence descriptions for videos based on subtitle content
+ * Creates engaging 2-sentence descriptions for videos based on subtitle content
  * 
  * Usage:
  *   npm run generate-descriptions
@@ -21,7 +21,7 @@ import * as fs from 'fs'
 import { glob } from 'glob'
 import chalk from 'chalk'
 import { parseTTMLNode } from '../lib/subtitle-parser-node'
-import { generateContent, parseJSONResponse, testConnection } from '../lib/gemini-client'
+import { generateContent, parseJSONResponse, testConnection } from '../lib/ai-client'
 
 // Parse command line arguments
 const args = process.argv.slice(2)
@@ -184,19 +184,20 @@ async function generateDescription(transcriptText: string, videoId: string): Pro
     const prompt = `
 You are a content specialist for a language learning app targeting Chinese learners of English.
 
-Analyze this video transcript and create an engaging 2-3 sentence description.
+Analyze this video transcript and create an engaging description.
 
 **Transcript:**
 ${transcriptText.substring(0, 2000)} ${transcriptText.length > 2000 ? '...' : ''}
 
 **Requirements:**
-- 2-3 sentences maximum
+- EXACTLY 2 sentences
 - Highlight the main topic/theme
-- Mention key vocabulary areas or concepts
 - Make it appealing to language learners
 - Be concise and clear
+- Use simple, engaging language
+- IMPORTANT: Do NOT use backticks (\`) in your response
 
-Return ONLY the description text, no extra formatting.
+Return ONLY the 2-sentence description text, no extra formatting.
 `.trim()
 
     try {
@@ -223,16 +224,32 @@ function updateVideosFile(descriptions: VideoDescription[]) {
 
     // Update descriptions
     for (const { videoId, description } of descriptions) {
-        // Find and replace description for this video
-        const regex = new RegExp(
+        // Find and replace description for this video  
+        // Match backtick, double quote, or single quote patterns
+        const regexBacktick = new RegExp(
+            `(id:\\s*'${videoId}'[\\s\\S]*?description:\\s*)\`[^\`]*\``,
+            'g'
+        )
+        const regexDouble = new RegExp(
+            `(id:\\s*'${videoId}'[\\s\\S]*?description:\\s*)"[^"]*"`,
+            'g'
+        )
+        const regexSingle = new RegExp(
             `(id:\\s*'${videoId}'[\\s\\S]*?description:\\s*)'[^']*'`,
             'g'
         )
 
-        // Escape single quotes in description
-        const escapedDescription = description.replace(/'/g, "\\'")
+        // Escape backticks in description (unlikely but safe)
+        const escapedDescription = description.replace(/`/g, '\\`')
 
-        content = content.replace(regex, `$1'${escapedDescription}'`)
+        // Try all patterns (backtick preferred)
+        if (content.match(regexBacktick)) {
+            content = content.replace(regexBacktick, `$1\`${escapedDescription}\``)
+        } else if (content.match(regexDouble)) {
+            content = content.replace(regexDouble, `$1\`${escapedDescription}\``)
+        } else {
+            content = content.replace(regexSingle, `$1\`${escapedDescription}\``)
+        }
     }
 
     fs.writeFileSync(VIDEOS_DATA_FILE, content, 'utf-8')

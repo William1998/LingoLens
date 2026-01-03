@@ -25,7 +25,7 @@ import * as fs from 'fs'
 import { glob } from 'glob'
 import chalk from 'chalk'
 import { parseTTMLNode } from '../lib/subtitle-parser-node'
-import { generateContent, parseJSONResponse, testConnection } from '../lib/gemini-client'
+import { generateContent, parseJSONResponse, testConnection } from '../lib/ai-client'
 
 // Parse command line arguments
 const args = process.argv.slice(2)

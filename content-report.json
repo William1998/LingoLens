@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-01-03T01:38:14.654Z",
+  "total": 4,
+  "appropriate": 4,
+  "flagged": 0,
+  "results": [
+    {
+      "videoId": "video-wellness-001",
+      "appropriate": true,
+      "flags": [],
+      "severity": "low",
+      "reasoning": "The transcript provides a factual and educational explanation of the human immune system. It contains no sponsored content, sexual content, profanity, inappropriate topics for language learners, or political/highly sensitive content. The language is clear and suitable for an educational context."
+    },
+    {
+      "videoId": "video-tech-001",
+      "appropriate": true,
+      "flags": [
+        "sponsored"
+      ],
+      "severity": "low",
+      "reasoning": "The transcript is an educational discussion about technology and vocabulary. Several brand names (e.g., Game Boy, Walkman, Commodore 64) are mentioned, but they are used as historical examples of technology, not as direct advertisements or product placements. The informal phrase 'ain't broke' is used but immediately explained, which is acceptable for language learners. No other inappropriate content is present."
+    },
+    {
+      "videoId": "video-food-001",
+      "appropriate": true,
+      "flags": [],
+      "severity": "low",
+      "reasoning": "The content discusses food addiction and obesity in an educational context, focusing on vocabulary. It contains no sponsored content, sexual innuendo, profanity, or highly sensitive political topics. The topic is handled appropriately for language learners."
+    },
+    {
+      "videoId": "video-engineering-019",
+      "appropriate": true,
+      "flags": [],
+      "severity": "low",
+      "reasoning": "The transcript provides educational content about the history, geography, and architecture of Cappadocia. Mentions of historical conflicts ('Arab invaders') and ancient sanitation ('lavatories', 'waste') are presented factually and are appropriate for an educational context, not falling under political, crude, or otherwise inappropriate categories as per the guidelines for educational content."
+    }
+  ]
+}

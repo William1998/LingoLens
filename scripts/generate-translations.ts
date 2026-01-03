@@ -19,7 +19,7 @@ import * as fs from 'fs'
 import { glob } from 'glob'
 import chalk from 'chalk'
 import { parseTTMLNode } from '../lib/subtitle-parser-node'
-import { generateContent, parseJSONResponse, testConnection } from '../lib/gemini-client'
+import { generateContent, parseJSONResponse, testConnection } from '../lib/ai-client'
 import type { SubtitleEntry, VocabularyWord } from '../types/video'
 
 // Parse command line arguments

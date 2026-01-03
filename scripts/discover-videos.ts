@@ -38,49 +38,39 @@ async function main() {
 
     console.log(chalk.green(`Found ${videoFiles.length} video files\n`))
 
-    const discoveredVideos: DiscoveredVideo[] = []
+    const videos: DiscoveredVideo[] = []
 
-    // Process each video
     for (const videoFile of videoFiles) {
-        const result = await processVideo(videoFile)
-        if (result) {
-            discoveredVideos.push(result)
+        const video = await discoverVideo(videoFile)
+        if (video) {
+            videos.push(video)
         }
     }
 
-    // Sort by category, then by ID
-    discoveredVideos.sort((a, b) => {
-        if (a.category !== b.category) {
-            return a.category.localeCompare(b.category)
-        }
-        return a.id.localeCompare(b.id)
-    })
-
-    // Generate TypeScript file
-    generateVideosFile(discoveredVideos)
+    // Generate videos.ts file
+    generateVideosFile(videos)
 
     // Summary
     console.log(chalk.bold('\n📊 Summary\n'))
-    console.log(chalk.green(`✅ Discovered: ${discoveredVideos.length} videos`))
-    console.log(chalk.cyan(`📝 Generated: ${OUTPUT_FILE}`))
+    console.log(chalk.green(`✅ Discovered: ${videos.length} videos`))
+    console.log(chalk.green(`📝 Generated: ${OUTPUT_FILE}`))
 
-    // Show breakdown by category
-    const byCategory = discoveredVideos.reduce((acc, v) => {
+    // Group by category
+    const categories = videos.reduce((acc, v) => {
         acc[v.category] = (acc[v.category] || 0) + 1
         return acc
     }, {} as Record<string, number>)
 
-    console.log(chalk.gray('\nBy category:'))
-    Object.entries(byCategory).forEach(([cat, count]) => {
+    console.log(chalk.cyan('\nBy category:'))
+    Object.entries(categories).forEach(([cat, count]) => {
         console.log(chalk.gray(`  ${cat}: ${count}`))
     })
     console.log()
 }
 
-async function processVideo(videoPath: string): Promise<DiscoveredVideo | null> {
+async function discoverVideo(videoPath: string): Promise<DiscoveredVideo | null> {
+    const videoId = path.basename(videoPath, '.mp4')
     const category = path.dirname(videoPath) as Category
-    const filename = path.basename(videoPath, '.mp4')
-    const videoId = filename
 
     console.log(chalk.blue(`🎥 ${videoId}`))
 
@@ -89,36 +79,44 @@ async function processVideo(videoPath: string): Promise<DiscoveredVideo | null> 
     const fullSubtitlePath = path.join(VIDEOS_DIR, subtitlePath)
 
     if (!fs.existsSync(fullSubtitlePath)) {
-        console.log(chalk.yellow(`   ⚠️  No subtitle file found, skipping`))
+        console.log(chalk.yellow(`   ⚠️  No subtitle file found`))
         return null
     }
 
-    // Parse subtitle to get duration and content
-    let duration = 360 // default 6 minutes
-    let description = 'English learning video'
-    let subtitleContent = ''
+    // Get video duration using ffprobe
+    const fullVideoPath = path.join(VIDEOS_DIR, videoPath)
+    let duration = 300 // default
+
+    try {
+        const { execSync } = require('child_process')
+        const output = execSync(
+            `ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${fullVideoPath}"`,
+            { encoding: 'utf-8' }
+        )
+        duration = Math.round(parseFloat(output.trim()))
+    } catch {
+        // Fallback to default if ffprobe not available
+    }
+
+    // Parse subtitle for description
+    let description = 'A LingoLens video'
+    let subtitleContent: string | null = null
 
     try {
         subtitleContent = fs.readFileSync(fullSubtitlePath, 'utf-8')
         const subtitles = parseTTMLNode(subtitleContent)
 
         if (subtitles.length > 0) {
-            // Get duration from last subtitle
-            const lastSubtitle = subtitles[subtitles.length - 1]
-            duration = Math.ceil(lastSubtitle.endTime / 10) * 10 // Round to nearest 10s
-
-            // Use first subtitle as description
-            if (subtitles[0]?.text) {
-                description = subtitles[0].text.slice(0, 100)
-                if (subtitles[0].text.length > 100) description += '...'
-            }
+            // Use first subtitle sentence as description
+            description = subtitles[0].text.slice(0, 100)
+            if (subtitles[0].text.length > 100) description += '...'
         }
     } catch (error) {
         console.log(chalk.yellow(`   ⚠️  Could not parse subtitle file`))
     }
 
     // Generate title from filename
-    const title = generateTitle(filename, category)
+    const title = generateTitle(videoId, category)
 
     console.log(chalk.gray(`   ✓ ${title}`))
     console.log(chalk.gray(`   ✓ Duration: ${duration}s`))
@@ -152,33 +150,42 @@ async function processVideo(videoPath: string): Promise<DiscoveredVideo | null> 
 }
 
 function generateTitle(filename: string, category: string): string {
-    // Parse patterns like: video-food-001, video-tech-001, etc.
-    const match = filename.match(/video-([a-z]+)-(\d+)/)
+    // Extract number from filename like 'video-wellness-001'
+    const match = filename.match(/(\d+)$/)
+    const number = match ? match[1] : '???'
 
-    if (match) {
-        const [, cat, num] = match
-        const categoryName = cat.charAt(0).toUpperCase() + cat.slice(1)
-        return `${categoryName} ${num.padStart(3, '0')}`
-    }
+    // Capitalize category
+    const categoryName = category.charAt(0).toUpperCase() + category.slice(1)
 
-    // Fallback: remove .mp4 extension
-    return filename.replace('.mp4', '')
+    return `${categoryName} ${number}`
 }
 
 function generateVideosFile(videos: DiscoveredVideo[]): void {
-    const indent = '    '
-    const videoObjects = videos.map(v => {
-        const baseObject = `    {
-        id: '${v.id}',
-        title: '${v.title}',
-        category: '${v.category}',
-        videoFile: '${v.videoFile}',
-        subtitleFile: '${v.subtitleFile}',
-        duration: ${v.duration},
-        difficulty: '${v.difficulty}',
-        description: '${v.description.replace(/'/g, "\\'")}'${v.thumbnailUrl ? `,\n        thumbnailUrl: '${v.thumbnailUrl}'` : ''}
-    }`
-        return baseObject
+    // Sort videos
+    videos.sort((a, b) => {
+        if (a.category !== b.category) {
+            return a.category.localeCompare(b.category)
+        }
+        return a.id.localeCompare(b.id)
+    })
+
+    const videoEntries = videos.map(v => {
+        const fields = [
+            `        id: '${v.id}',`,
+            `        title: '${v.title}',`,
+            `        category: '${v.category}',`,
+            `        videoFile: '${v.videoFile}',`,
+            `        subtitleFile: '${v.subtitleFile}',`,
+            `        duration: ${v.duration},`,
+            `        difficulty: '${v.difficulty}',`,
+            `        description: \`${v.description.replace(/`/g, '\\`')}\``,
+        ]
+
+        if (v.thumbnailUrl) {
+            fields.push(`        thumbnailUrl: '${v.thumbnailUrl}'`)
+        }
+
+        return `    {\n${fields.join('\n')}\n    }`
     }).join(',\n')
 
     const content = `import type { VideoMetadata } from '@/types/video'
@@ -188,7 +195,7 @@ function generateVideosFile(videos: DiscoveredVideo[]): void {
 // Last updated: ${new Date().toISOString()}
 
 export const SAMPLE_VIDEOS: VideoMetadata[] = [
-${videoObjects}
+${videoEntries}
 ]
 
 // Get all videos
@@ -211,9 +218,9 @@ export function getVideoById(id: string): VideoMetadata | undefined {
 `
 
     fs.writeFileSync(OUTPUT_FILE, content, 'utf-8')
+    console.log(chalk.green(`📝 Generated: ${OUTPUT_FILE}`))
 }
 
-// Run main function
 main().catch(error => {
     console.error(chalk.red('\n❌ Fatal error:'), error)
     process.exit(1)

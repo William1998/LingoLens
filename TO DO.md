@@ -9,3 +9,5 @@ video guardrails: check the subtitiles to see if this video contains sponsored c
 a way to sanitise the subtitle ttml to handle or get rid of the <br />, so no more "skin,and" and reduce the need for further processing, needs AI advice
 each video now has a generic thumbnail, can we get a better thumbnail for each video?
 each video now has description that is inconsistent, can we get a better description for each video?
+
+eventually, a pipeline to generate descriptions, thumbnails and other support info for each video.
