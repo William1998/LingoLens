@@ -31,16 +31,30 @@ export function VideoCard({ video, onClick }: VideoCardProps) {
             onClick={onClick}
             className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-background transition-all hover:border-primary/50 hover:shadow-lg text-left"
         >
-            {/* Thumbnail Placeholder */}
+            {/* Thumbnail */}
             <div
-                className="relative aspect-video w-full bg-gradient-to-br from-muted to-secondary/30"
-                style={{
+                className="relative aspect-video w-full overflow-hidden"
+                style={!video.thumbnailUrl ? {
                     background: `linear-gradient(135deg, ${categoryInfo.color}20 0%, ${categoryInfo.color}10 100%)`
-                }}
+                } : undefined}
             >
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-6xl opacity-30">{categoryInfo.emoji}</span>
-                </div>
+                {video.thumbnailUrl ? (
+                    <>
+                        {/* Actual thumbnail image */}
+                        <img
+                            src={video.thumbnailUrl}
+                            alt={video.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        {/* Overlay gradient for better badge visibility */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                    </>
+                ) : (
+                    /* Fallback emoji placeholder */
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-6xl opacity-30">{categoryInfo.emoji}</span>
+                    </div>
+                )}
 
                 {/* Duration Badge */}
                 <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded bg-black/70 px-2 py-1 text-xs text-white">

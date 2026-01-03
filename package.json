@@ -11,7 +11,11 @@
     "extract-vocab:dry-run": "tsx scripts/extract-vocabulary.ts --dry-run",
     "discover-videos": "tsx scripts/discover-videos.ts",
     "generate-translations": "tsx scripts/generate-translations.ts",
-    "analyze-difficulty": "tsx scripts/analyze-difficulty.ts"
+    "analyze-difficulty": "tsx scripts/analyze-difficulty.ts",
+    "sanitize-ttml": "tsx scripts/sanitize-ttml.ts",
+    "generate-descriptions": "tsx scripts/generate-descriptions.ts",
+    "generate-thumbnails": "tsx scripts/generate-thumbnails.ts",
+    "check-content": "tsx scripts/check-content.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",

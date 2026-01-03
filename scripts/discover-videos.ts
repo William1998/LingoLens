@@ -6,7 +6,7 @@ import { glob } from 'glob'
 import chalk from 'chalk'
 import { parseTTMLNode } from '../lib/subtitle-parser-node'
 import { getVideoDifficulty } from './analyze-difficulty'
-import type { Category } from '../types/video'
+import type { Category, Difficulty } from '../types/video'
 
 const PUBLIC_DIR = path.join(process.cwd(), 'public')
 const VIDEOS_DIR = path.join(PUBLIC_DIR, 'videos')
@@ -16,6 +16,7 @@ const OUTPUT_FILE = path.join(process.cwd(), 'data', 'videos.ts')
 const args = process.argv.slice(2)
 const shouldAnalyzeDifficulty = args.includes('--analyze-difficulty')
 
+// Types
 interface DiscoveredVideo {
     id: string
     title: string
@@ -25,6 +26,7 @@ interface DiscoveredVideo {
     duration: number
     difficulty: 'beginner' | 'intermediate' | 'advanced'
     description: string
+    thumbnailUrl?: string
 }
 
 async function main() {
@@ -127,6 +129,15 @@ async function processVideo(videoPath: string): Promise<DiscoveredVideo | null> 
         difficulty = await getVideoDifficulty(subtitlePath, subtitleContent) as any
     }
 
+    // Check for thumbnail
+    const thumbnailPath = videoPath.replace('.mp4', '.jpg')
+    const fullThumbnailPath = path.join(VIDEOS_DIR, thumbnailPath)
+    const hasThumbnail = fs.existsSync(fullThumbnailPath)
+
+    if (hasThumbnail) {
+        console.log(chalk.gray(`   ✓ Thumbnail found`))
+    }
+
     return {
         id: videoId,
         title,
@@ -135,7 +146,8 @@ async function processVideo(videoPath: string): Promise<DiscoveredVideo | null> 
         subtitleFile: subtitlePath.replace(/\\/g, '/'),
         duration,
         difficulty,
-        description
+        description,
+        thumbnailUrl: hasThumbnail ? `/videos/${thumbnailPath.replace(/\\/g, '/')}` : undefined
     }
 }
 
@@ -155,17 +167,18 @@ function generateTitle(filename: string, category: string): string {
 
 function generateVideosFile(videos: DiscoveredVideo[]): void {
     const indent = '    '
-    const videoEntries = videos.map(v => {
-        return `${indent}{
-${indent}    id: '${v.id}',
-${indent}    title: '${v.title}',
-${indent}    category: '${v.category}',
-${indent}    videoFile: '${v.videoFile}',
-${indent}    subtitleFile: '${v.subtitleFile}',
-${indent}    duration: ${v.duration},
-${indent}    difficulty: '${v.difficulty}',
-${indent}    description: '${v.description.replace(/'/g, "\\'")}'
-${indent}}`
+    const videoObjects = videos.map(v => {
+        const baseObject = `    {
+        id: '${v.id}',
+        title: '${v.title}',
+        category: '${v.category}',
+        videoFile: '${v.videoFile}',
+        subtitleFile: '${v.subtitleFile}',
+        duration: ${v.duration},
+        difficulty: '${v.difficulty}',
+        description: '${v.description.replace(/'/g, "\\'")}'${v.thumbnailUrl ? `,\n        thumbnailUrl: '${v.thumbnailUrl}'` : ''}
+    }`
+        return baseObject
     }).join(',\n')
 
     const content = `import type { VideoMetadata } from '@/types/video'
@@ -175,7 +188,7 @@ ${indent}}`
 // Last updated: ${new Date().toISOString()}
 
 export const SAMPLE_VIDEOS: VideoMetadata[] = [
-${videoEntries}
+${videoObjects}
 ]
 
 // Get all videos

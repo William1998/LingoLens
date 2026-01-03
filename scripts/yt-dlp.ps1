@@ -1,0 +1,1 @@
+.\yt-dlp -f "bv*+ba/b" --merge-output-format mp4 --write-subs --write-auto-subs --sub-langs "en" --sub-format ttml --sleep-interval 5 --max-sleep-interval 10 -o "%(playlist_index)03d - %(title)s.%(ext)s" "YOUR_PLAYLIST_URL"
