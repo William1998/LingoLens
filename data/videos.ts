@@ -13,7 +13,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'business/video-biz-001.ttml',
         duration: 372,
         difficulty: 'intermediate',
-        description: `Hello. This is Six Minute English`,
+        description: `This BBC Six Minute English episode explores why work can feel exhausting and how to describe unhappy or stressful jobs in English. You'll learn practical vocabulary for talking about pace, burnout, and job satisfaction, plus a simple quiz about the worst UK job.`,
         thumbnailUrl: '/videos/business/video-biz-001.jpg'
     },
     {
@@ -46,7 +46,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-003.ttml',
         duration: 305,
         difficulty: 'intermediate',
-        description: `In 1956,`,
+        description: `This video explains the idea of mile-high skyscrapers and the questions engineers ask to make them real. You'll learn how foundations, gravity, and strong concrete with steel fibers help today’s towers like the Burj Khalifa stand tall.`,
         thumbnailUrl: '/videos/engineering/video-engineering-003.jpg'
     },
     {
@@ -57,7 +57,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-004.ttml',
         duration: 324,
         difficulty: 'intermediate',
-        description: `In January of 1953, a tidal surge shook the North Sea.`,
+        description: `This video explains the Delta Works, the Netherlands' massive flood defense system that protects land below sea level. It features the Maeslantkering, a giant computer-controlled barrier that moves with the wind and waves to keep towns safe during storms.`,
         thumbnailUrl: '/videos/engineering/video-engineering-004.jpg'
     },
     {
@@ -79,7 +79,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-006.ttml',
         duration: 316,
         difficulty: 'intermediate',
-        description: `In 1978, Diane Hartley was writing her undergraduate architecture thesis`,
+        description: `This video tells the remarkable story of Citicorp Center, a tall New York skyscraper built on stilts beside a church, and the hidden design flaw that could have caused disaster. Engineers later used a strong outer frame and a 400-ton tuned mass damper, a computer-controlled counterweight, to keep the building steady in windy days.`,
         thumbnailUrl: '/videos/engineering/video-engineering-006.jpg'
     },
     {
@@ -101,7 +101,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-008.ttml',
         duration: 338,
         difficulty: 'intermediate',
-        description: `Flanked by two powerful European nations, the English Channel`,
+        description: `This video tells the story of the Channel Tunnel, the underwater railway linking England and France, and how bold plans became a real three-tunnel system. It's great for language learners, introducing new terms like tunnel boring machine and private funding while sharing a gripping history of engineering, cooperation, and overcoming challenges.`,
         thumbnailUrl: '/videos/engineering/video-engineering-008.jpg'
     },
     {
@@ -167,7 +167,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-014.ttml',
         duration: 322,
         difficulty: 'intermediate',
-        description: `In March 2021, fierce winds blew a container ship off course.`,
+        description: `The video tells the story of the Suez Canal, a vital waterway that connects the Indian Ocean to the Mediterranean and helps move goods around the world. It explains how bold plans, political struggles, and hard labor built the canal, and why a single ship stuck in 2021 can ripple through global trade.`,
         thumbnailUrl: '/videos/engineering/video-engineering-014.jpg'
     },
     {
@@ -200,7 +200,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-017.ttml',
         duration: 284,
         difficulty: 'intermediate',
-        description: `Nestled in the remote forests of northern Canada`,
+        description: `Explore how beavers—the master builders of the forest—reshape landscapes by building massive dams that create giant ponds. With clear language and vivid visuals, this video is perfect for English learners to practice nature and engineering vocabulary.`,
         thumbnailUrl: '/videos/engineering/video-engineering-017.jpg'
     },
     {
@@ -211,7 +211,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-018.ttml',
         duration: 316,
         difficulty: 'intermediate',
-        description: `In 1947, India achieved independence from British rule—`,
+        description: `This video explains the making of Chandigarh, a modern city built to symbolize India's hopeful future after gaining independence. It covers the struggles with a tight budget, village displacement, and the bold design work of Mayer and Le Corbusier, who redefined urban planning with simple, functional architecture.`,
         thumbnailUrl: '/videos/engineering/video-engineering-018.jpg'
     },
     {
@@ -222,7 +222,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'engineering/video-engineering-019.ttml',
         duration: 330,
         difficulty: 'intermediate',
-        description: `The breathtaking geological formations of Cappadocia`,
+        description: `Discover Cappadocia's dramatic fairy chimneys and the hidden underground cities carved into soft rock by ancient builders. This captivating mix of geology and history is a perfect way for language learners to expand their English vocabulary and practice travel-related expressions.`,
         thumbnailUrl: '/videos/engineering/video-engineering-019.jpg'
     },
     {
@@ -255,7 +255,7 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         subtitleFile: 'wellness/video-wellness-001.ttml',
         duration: 323,
         difficulty: 'intermediate',
-        description: `A mosquito lands on your arm, and your immune system springs into action.`,
+        description: `Imagine your body as a fortress – this video reveals the incredible immune system, your ultimate defense against illness and invaders. Learn fascinating scientific English and expand your vocabulary as you discover how your body bravely protects you every day.`,
         thumbnailUrl: '/videos/wellness/video-wellness-001.jpg'
     }
 ]
