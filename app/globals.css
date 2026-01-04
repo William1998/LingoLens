@@ -143,6 +143,7 @@ textarea {
 
 /* Mobile-specific utilities */
 @layer utilities {
+
   /* Prevent iOS zoom on input focus */
   .touch-manipulation {
     touch-action: manipulation;
@@ -183,5 +184,22 @@ textarea {
 
   .safe-area-inset-bottom {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Gesture feedback animations */
+  @keyframes fade-out {
+    0% {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    100% {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+
+  .animate-fade-out {
+    animation: fade-out 0.8s ease-out forwards;
   }
 }

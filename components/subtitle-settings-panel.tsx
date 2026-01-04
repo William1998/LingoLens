@@ -130,8 +130,15 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                         </div>
                     </div>
 
+                    {/* Info Message */}
+                    <div className="rounded-lg bg-blue-500/10 border border-blue-500/20 p-3">
+                        <p className="text-xs text-blue-600 dark:text-blue-400 text-center">
+                            💡 Please refresh the page to see your updated subtitle settings
+                        </p>
+                    </div>
+
                     {/* Action Buttons */}
-                    <div className="grid grid-cols-2 gap-3 pt-2">
+                    <div className="grid grid-cols-2 gap-3">
                         <button
                             onClick={resetSettings}
                             className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground

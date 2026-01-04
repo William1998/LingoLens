@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from "react"
-import { Play, Pause, Volume2, VolumeX, Maximize, Settings } from "lucide-react"
+import { Play, Pause, Volume2, VolumeX, Maximize, Settings, ChevronLeft, ChevronRight } from "lucide-react"
 import type { SubtitleEntry } from "@/types/video"
 import { formatTimestamp } from "@/lib/subtitle-parser"
 import { SubtitleSettingsPanel } from "@/components/subtitle-settings-panel"
 import { useSubtitleSettings } from "@/hooks/use-subtitle-settings"
+import { useGesture } from "@/hooks/use-gesture"
 
 interface EnhancedVideoPlayerProps {
     videoUrl: string
@@ -29,6 +30,9 @@ export function EnhancedVideoPlayer({
     const [showSpeedMenu, setShowSpeedMenu] = useState(false)
     const [showSettings, setShowSettings] = useState(false)
     const [currentSubtitle, setCurrentSubtitle] = useState<SubtitleEntry | null>(null)
+    const [swipeFeedback, setSwipeFeedback] = useState<{ direction: 'left' | 'right'; amount: number } | null>(null)
+
+    const videoContainerRef = useRef<HTMLDivElement>(null)
 
     // Subtitle settings
     const { settings: subtitleSettings } = useSubtitleSettings()
@@ -91,6 +95,34 @@ export function EnhancedVideoPlayer({
         }
     }
 
+    // Seek video by delta seconds
+    const seekByDelta = (deltaSeconds: number) => {
+        if (!videoRef.current) return
+        const newTime = Math.max(0, Math.min(duration, videoRef.current.currentTime + deltaSeconds))
+        videoRef.current.currentTime = newTime
+    }
+
+    // Swipe gesture handlers
+    useGesture(videoContainerRef, {
+        onSwipe: (direction, distance) => {
+            // Only handle horizontal swipes
+            if (direction.horizontal) {
+                const seekAmount = direction.horizontal === 'right' ? 5 : -5
+                seekByDelta(seekAmount)
+
+                // Show visual feedback
+                setSwipeFeedback({
+                    direction: direction.horizontal,
+                    amount: seekAmount
+                })
+
+                // Clear feedback after animation
+                setTimeout(() => setSwipeFeedback(null), 800)
+            }
+        },
+        swipeThreshold: 50
+    })
+
     // Listen for seek events from vocabulary panel
     useEffect(() => {
         const handleSeekToTime = (event: CustomEvent) => {
@@ -143,14 +175,27 @@ export function EnhancedVideoPlayer({
             setIsPlaying(false)
         }
 
+        // Sync isPlaying state with actual video playback
+        const handlePlay = () => {
+            setIsPlaying(true)
+        }
+
+        const handlePause = () => {
+            setIsPlaying(false)
+        }
+
         video.addEventListener('loadedmetadata', handleLoadedMetadata)
         video.addEventListener('timeupdate', handleTimeUpdate)
         video.addEventListener('ended', handleEnded)
+        video.addEventListener('play', handlePlay)
+        video.addEventListener('pause', handlePause)
 
         return () => {
             video.removeEventListener('loadedmetadata', handleLoadedMetadata)
             video.removeEventListener('timeupdate', handleTimeUpdate)
             video.removeEventListener('ended', handleEnded)
+            video.removeEventListener('play', handlePlay)
+            video.removeEventListener('pause', handlePause)
         }
     }, [subtitles, onTimeUpdate])
 
@@ -159,7 +204,7 @@ export function EnhancedVideoPlayer({
     return (
         <div className="flex h-full flex-col rounded-lg border border-border bg-background overflow-hidden">
             {/* Video Container - Constrained aspect ratio */}
-            <div className="relative bg-black aspect-video max-h-[70vh]">
+            <div ref={videoContainerRef} className="relative bg-black aspect-video max-h-[70vh]">
                 <video
                     ref={videoRef}
                     src={videoUrl}
@@ -189,6 +234,22 @@ export function EnhancedVideoPlayer({
                             >
                                 {currentSubtitle.text}
                             </p>
+                        </div>
+                    </div>
+                )}
+
+                {/* Swipe Feedback Overlay */}
+                {swipeFeedback && (
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none animate-fade-out">
+                        <div className="flex items-center gap-2 bg-black/80 text-white px-6 py-4 rounded-lg shadow-xl">
+                            {swipeFeedback.direction === 'right' ? (
+                                <ChevronRight className="h-8 w-8" />
+                            ) : (
+                                <ChevronLeft className="h-8 w-8" />
+                            )}
+                            <span className="text-2xl font-bold">
+                                {swipeFeedback.amount > 0 ? '+' : ''}{swipeFeedback.amount}s
+                            </span>
                         </div>
                     </div>
                 )}

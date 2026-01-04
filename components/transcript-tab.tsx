@@ -1,9 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Play } from 'lucide-react'
 import type { VocabularyWord, TranscriptEntry } from '@/types/video'
 import { useI18n } from '@/contexts/i18n-context'
+import { useGesture } from '@/hooks/use-gesture'
+import { VocabWordButton } from './vocab-word-button'
 
 interface TranscriptTabProps {
     transcript: TranscriptEntry[]
@@ -22,6 +24,9 @@ export function TranscriptTab({
 }: TranscriptTabProps) {
     const { t } = useI18n()
     const [currentIndex, setCurrentIndex] = useState(0)
+    const [longPressWord, setLongPressWord] = useState<VocabularyWord | null>(null)
+    const [tooltipPosition, setTooltipPosition] = useState<{ x: number; y: number } | null>(null)
+    const tooltipTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
     // Auto-scroll to current sentence based on video time
     useEffect(() => {
@@ -64,17 +69,29 @@ export function TranscriptTab({
             )
 
             if (isVocabWord) {
+                const vocabData = vocabulary.find(
+                    v => v.word.toLowerCase() === part.toLowerCase()
+                )
+
                 return (
-                    <button
+                    <VocabWordButton
                         key={index}
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            onVocabularyWordClick(part.toLowerCase())
+                        word={part}
+                        vocabData={vocabData}
+                        onVocabularyWordClick={onVocabularyWordClick}
+                        onLongPress={(word, pos) => {
+                            setLongPressWord(word)
+                            setTooltipPosition(pos)
+                            // Auto-dismiss after 5 seconds
+                            if (tooltipTimeoutRef.current) {
+                                clearTimeout(tooltipTimeoutRef.current)
+                            }
+                            tooltipTimeoutRef.current = setTimeout(() => {
+                                setLongPressWord(null)
+                                setTooltipPosition(null)
+                            }, 5000)
                         }}
-                        className="bg-yellow-200 dark:bg-yellow-700/50 px-0.5 rounded hover:bg-yellow-300 dark:hover:bg-yellow-600/60 transition-colors cursor-pointer"
-                    >
-                        {part}
-                    </button>
+                    />
                 )
             }
 
@@ -95,8 +112,28 @@ export function TranscriptTab({
         )
     }
 
+    // Cleanup timeout on unmount
+    useEffect(() => {
+        return () => {
+            if (tooltipTimeoutRef.current) {
+                clearTimeout(tooltipTimeoutRef.current)
+            }
+        }
+    }, [])
+
+    // Close tooltip on scroll
+    useEffect(() => {
+        const handleScroll = () => {
+            setLongPressWord(null)
+            setTooltipPosition(null)
+        }
+
+        window.addEventListener('scroll', handleScroll, true)
+        return () => window.removeEventListener('scroll', handleScroll, true)
+    }, [])
+
     return (
-        <div className="space-y-2 p-4">
+        <div className="space-y-2 p-4 relative">
             {transcript.map((entry, index) => {
                 const isActive = index === currentIndex
                 const highlightedText = highlightVocabulary(
@@ -142,6 +179,29 @@ export function TranscriptTab({
                     </div>
                 )
             })}
+
+            {/* Long-press Vocabulary Tooltip */}
+            {longPressWord && tooltipPosition && (
+                <div
+                    className="fixed z-50 pointer-events-none"
+                    style={{
+                        left: `${tooltipPosition.x}px`,
+                        top: `${tooltipPosition.y}px`,
+                        transform: 'translate(-50%, -100%)'
+                    }}
+                >
+                    <div className="bg-background border-2 border-primary rounded-lg shadow-xl p-4 mb-2 max-w-xs animate-in fade-in zoom-in duration-200">
+                        <div className="text-lg font-bold mb-1">{longPressWord.word}</div>
+                        {longPressWord.phonetic && (
+                            <div className="text-sm text-muted-foreground mb-2">{longPressWord.phonetic}</div>
+                        )}
+                        <div className="text-sm mb-2">{longPressWord.definition}</div>
+                        {longPressWord.partOfSpeech && (
+                            <div className="text-xs text-muted-foreground italic">{longPressWord.partOfSpeech}</div>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
