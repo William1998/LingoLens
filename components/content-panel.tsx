@@ -6,6 +6,7 @@ import { loadVocabularyForVideo } from '@/lib/vocabulary-loader'
 import { loadTranscript } from '@/lib/transcript-loader'
 import { TranscriptTab } from './transcript-tab'
 import type { VocabularyWord, TranscriptEntry } from '@/types/video'
+import { useI18n } from '@/contexts/i18n-context'
 
 // Import the existing VocabularyPanel content as VocabularyTab
 import { VocabularyPanelContent } from './vocabulary-panel'
@@ -18,6 +19,7 @@ interface ContentPanelProps {
 type TabType = 'transcript' | 'vocabulary'
 
 export function ContentPanel({ videoFile, currentTime }: ContentPanelProps) {
+    const { t } = useI18n()
     const [activeTab, setActiveTab] = useState<TabType>('transcript')
     const [vocabulary, setVocabulary] = useState<VocabularyWord[]>([])
     const [transcript, setTranscript] = useState<TranscriptEntry[]>([])
@@ -99,7 +101,7 @@ export function ContentPanel({ videoFile, currentTime }: ContentPanelProps) {
                     `}
                 >
                     <FileText className="h-4 w-4" />
-                    Transcript
+                    {t('tabs.transcript')}
                     {transcript.length > 0 && (
                         <span className="text-xs px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">
                             {transcript.length}
@@ -119,7 +121,7 @@ export function ContentPanel({ videoFile, currentTime }: ContentPanelProps) {
                     `}
                 >
                     <Book className="h-4 w-4" />
-                    Vocabulary
+                    {t('tabs.vocabulary')}
                     {vocabulary.length > 0 && (
                         <span className="text-xs px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">
                             {vocabulary.length}

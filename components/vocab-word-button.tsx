@@ -36,7 +36,8 @@ export function VocabWordButton({
             onClick={(e) => {
                 e.stopPropagation()
             }}
-            className="relative z-10 bg-yellow-200 dark:bg-yellow-700/50 px-0.5 rounded hover:bg-yellow-300 dark:hover:bg-yellow-600/60 transition-colors cursor-pointer no-select"
+            style={{ touchAction: 'auto', userSelect: 'none', WebkitUserSelect: 'none' }}
+            className="relative z-10 bg-yellow-200 dark:bg-yellow-700/50 px-0.5 rounded hover:bg-yellow-300 dark:hover:bg-yellow-600/60 transition-colors cursor-pointer"
         >
             {word}
         </button>

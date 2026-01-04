@@ -3,13 +3,47 @@
         "title": "LingoLens",
         "uploadButton": "上传视频"
     },
+    "navigation": {
+        "backToLibrary": "返回视频库"
+    },
     "videoPlayer": {
         "placeholder": "上传视频开始学习",
-        "formats": "支持格式：MP4、WebM、MOV"
+        "formats": "支持格式：MP4、WebM、MOV",
+        "download": "下载此视频"
+    },
+    "tabs": {
+        "transcript": "文字稿",
+        "vocabulary": "词汇"
     },
     "vocabulary": {
         "title": "AI 词汇解析",
-        "subtitle": "从视频中提取的关键词汇及详细释义"
+        "subtitle": "从视频中提取的关键词汇及详细释义",
+        "word": "词"
+    },
+    "transcript": {
+        "noTranscript": "暂无文字稿"
+    },
+    "subtitleSettings": {
+        "title": "字幕设置",
+        "fontSize": "字体大小",
+        "fontFamily": "字体",
+        "fontFamilyOptions": {
+            "default": "默认 (Inter)",
+            "serif": "衬线字体 (Playfair)",
+            "sansSerif": "无衬线字体",
+            "monospace": "等宽字体"
+        },
+        "position": "位置",
+        "positionOptions": {
+            "top": "顶部",
+            "center": "居中",
+            "bottom": "底部"
+        },
+        "preview": "预览",
+        "previewText": "这是您的字幕显示效果",
+        "refreshMessage": "💡 请刷新页面以查看更新的字幕设置",
+        "resetToDefaults": "重置为默认",
+        "saveAndClose": "保存并关闭"
     },
     "videoLibrary": {
         "noVideos": "此分类暂无视频"

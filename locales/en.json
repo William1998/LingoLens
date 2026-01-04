@@ -3,13 +3,47 @@
         "title": "LingoLens",
         "uploadButton": "Upload Video"
     },
+    "navigation": {
+        "backToLibrary": "Back to Library"
+    },
     "videoPlayer": {
-        "placeholder": "Upload a video to begin",
-        "formats": "Supported formats: MP4, WebM, MOV"
+        "placeholder": "Upload a video to start learning",
+        "formats": "Supported formats: MP4, WebM, MOV",
+        "download": "Download this video"
+    },
+    "tabs": {
+        "transcript": "Transcript",
+        "vocabulary": "Vocabulary"
     },
     "vocabulary": {
         "title": "AI Vocabulary Insights",
-        "subtitle": "Key terms from your video with contextual definitions"
+        "subtitle": "Key words extracted from the video with detailed definitions",
+        "word": "word"
+    },
+    "transcript": {
+        "noTranscript": "No transcript available"
+    },
+    "subtitleSettings": {
+        "title": "Subtitle Settings",
+        "fontSize": "Font Size",
+        "fontFamily": "Font Family",
+        "fontFamilyOptions": {
+            "default": "Default (Inter)",
+            "serif": "Serif (Playfair)",
+            "sansSerif": "Sans Serif",
+            "monospace": "Monospace"
+        },
+        "position": "Position",
+        "positionOptions": {
+            "top": "Top",
+            "center": "Center",
+            "bottom": "Bottom"
+        },
+        "preview": "Preview",
+        "previewText": "This is how your subtitles will look",
+        "refreshMessage": "💡 Please refresh the page to see your updated subtitle settings",
+        "resetToDefaults": "Reset to Defaults",
+        "saveAndClose": "Save & Close"
     },
     "videoLibrary": {
         "noVideos": "No videos in this category"

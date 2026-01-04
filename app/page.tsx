@@ -60,7 +60,7 @@ export default function Home() {
                         className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors min-h-[44px]"
                     >
                         <ArrowLeft className="w-5 h-5" />
-                        <span>{t('backToLibrary')}</span>
+                        <span>{t('navigation.backToLibrary')}</span>
                     </button>
                 </div>
 

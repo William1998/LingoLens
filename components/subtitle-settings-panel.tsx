@@ -1,5 +1,6 @@
 import { Settings, X } from 'lucide-react'
 import { useSubtitleSettings, type SubtitleSettings } from '@/hooks/use-subtitle-settings'
+import { useI18n } from '@/contexts/i18n-context'
 
 interface SubtitleSettingsPanelProps {
     isOpen: boolean
@@ -7,6 +8,7 @@ interface SubtitleSettingsPanelProps {
 }
 
 export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanelProps) {
+    const { t } = useI18n()
     const { settings, updateSettings, resetSettings } = useSubtitleSettings()
 
     if (!isOpen) return null
@@ -25,7 +27,7 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                 <div className="flex items-center justify-between p-4 border-b border-border">
                     <div className="flex items-center gap-2">
                         <Settings className="w-5 h-5" />
-                        <h2 className="font-semibold">Subtitle Settings</h2>
+                        <h2 className="font-semibold">{t('subtitleSettings.title')}</h2>
                     </div>
                     <button
                         onClick={onClose}
@@ -41,7 +43,7 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                     {/* Font Size */}
                     <div className="space-y-3">
                         <label className="block text-sm font-medium">
-                            Font Size: {settings.fontSize}px
+                            {t('subtitleSettings.fontSize')}: {settings.fontSize}px
                         </label>
                         <input
                             type="range"
@@ -73,7 +75,7 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                     {/* Font Family */}
                     <div className="space-y-3">
                         <label className="block text-sm font-medium">
-                            Font Family
+                            {t('subtitleSettings.fontFamily')}
                         </label>
                         <select
                             value={settings.fontFamily}
@@ -81,17 +83,17 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                             className="w-full px-3 py-2 bg-muted border border-border rounded-md touch-manipulation
                                 focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
                         >
-                            <option value="default">Default (Inter)</option>
-                            <option value="serif">Serif (Playfair)</option>
-                            <option value="sans-serif">Sans Serif</option>
-                            <option value="monospace">Monospace</option>
+                            <option value="default">{t('subtitleSettings.fontFamilyOptions.default')}</option>
+                            <option value="serif">{t('subtitleSettings.fontFamilyOptions.serif')}</option>
+                            <option value="sans-serif">{t('subtitleSettings.fontFamilyOptions.sansSerif')}</option>
+                            <option value="monospace">{t('subtitleSettings.fontFamilyOptions.monospace')}</option>
                         </select>
                     </div>
 
                     {/* Subtitle Position */}
                     <div className="space-y-3">
                         <label className="block text-sm font-medium">
-                            Position
+                            {t('subtitleSettings.position')}
                         </label>
                         <div className="grid grid-cols-3 gap-2">
                             {(['top', 'center', 'bottom'] as const).map((position) => (
@@ -106,7 +108,7 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                                         }
                                     `}
                                 >
-                                    {position.charAt(0).toUpperCase() + position.slice(1)}
+                                    {t(`subtitleSettings.positionOptions.${position}`)}
                                 </button>
                             ))}
                         </div>
@@ -115,7 +117,7 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                     {/* Preview */}
                     <div className="space-y-3">
                         <label className="block text-sm font-medium">
-                            Preview
+                            {t('subtitleSettings.preview')}
                         </label>
                         <div className="p-4 bg-black rounded-lg relative min-h-[100px] flex items-center justify-center">
                             <p
@@ -125,7 +127,7 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                                 }}
                                 className="text-white text-center max-w-xs"
                             >
-                                This is how your subtitles will look
+                                {t('subtitleSettings.previewText')}
                             </p>
                         </div>
                     </div>
@@ -133,7 +135,7 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                     {/* Info Message */}
                     <div className="rounded-lg bg-blue-500/10 border border-blue-500/20 p-3">
                         <p className="text-xs text-blue-600 dark:text-blue-400 text-center">
-                            💡 Please refresh the page to see your updated subtitle settings
+                            {t('subtitleSettings.refreshMessage')}
                         </p>
                     </div>
 
@@ -144,14 +146,14 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                             className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground
                                 border border-border rounded-md transition-colors touch-target"
                         >
-                            Reset to Defaults
+                            {t('subtitleSettings.resetToDefaults')}
                         </button>
                         <button
                             onClick={onClose}
                             className="px-4 py-2 text-sm font-medium bg-primary text-primary-foreground
                                 rounded-md transition-colors hover:bg-primary/90 touch-target"
                         >
-                            Save & Close
+                            {t('subtitleSettings.saveAndClose')}
                         </button>
                     </div>
                 </div>
