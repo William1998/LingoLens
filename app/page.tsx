@@ -66,10 +66,10 @@ export default function Home() {
 
                 {/* Responsive video player layout */}
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-                    {/* Mobile: Stack vertically | Desktop: Side by side */}
-                    <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
-                        {/* Video Player - Full width on mobile, 60% on desktop */}
-                        <div className="w-full lg:w-3/5">
+                    {/* Two-column layout - Video on left, Content on right */}
+                    <div className="grid grid-cols-1 lg:grid-cols-[60%_40%] gap-6 h-[calc(100vh-12rem)]">
+                        {/* Video Player - Fixed, no scrolling */}
+                        <div className="flex items-start">
                             <EnhancedVideoPlayer
                                 videoUrl={`/videos/${selectedVideo.videoFile}`}
                                 title={selectedVideo.title}
@@ -78,8 +78,8 @@ export default function Home() {
                             />
                         </div>
 
-                        {/* Content Panel - Full width on mobile, 40% on desktop */}
-                        <div className="w-full lg:w-2/5">
+                        {/* Content Panel - Scrollable */}
+                        <div className="overflow-y-auto">
                             <ContentPanel
                                 videoFile={selectedVideo.videoFile}
                                 currentTime={currentVideoTime}

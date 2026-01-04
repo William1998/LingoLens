@@ -130,14 +130,23 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                         </div>
                     </div>
 
-                    {/* Reset Button */}
-                    <button
-                        onClick={resetSettings}
-                        className="w-full px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground
-                            border border-border rounded-md transition-colors touch-target"
-                    >
-                        Reset to Defaults
-                    </button>
+                    {/* Action Buttons */}
+                    <div className="grid grid-cols-2 gap-3 pt-2">
+                        <button
+                            onClick={resetSettings}
+                            className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground
+                                border border-border rounded-md transition-colors touch-target"
+                        >
+                            Reset to Defaults
+                        </button>
+                        <button
+                            onClick={onClose}
+                            className="px-4 py-2 text-sm font-medium bg-primary text-primary-foreground
+                                rounded-md transition-colors hover:bg-primary/90 touch-target"
+                        >
+                            Save & Close
+                        </button>
+                    </div>
                 </div>
             </div>
         </>
