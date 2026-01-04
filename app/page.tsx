@@ -50,41 +50,41 @@ export default function Home() {
     // Video player view
     if (selectedVideo) {
         return (
-            <div className="flex min-h-screen flex-col">
+            <div className="min-h-screen">
                 <Header />
 
-                {/* Back Button */}
-                <div className="border-b border-border bg-background px-8 py-4">
+                {/* Back button */}
+                <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
                     <button
-                        onClick={() => {
-                            setSelectedVideo(null)
-                            setCurrentVideoTime(0)
-                        }}
-                        className="flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        onClick={() => setSelectedVideo(null)}
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors min-h-[44px]"
                     >
-                        <ArrowLeft className="h-4 w-4" />
-                        {locale === 'zh' ? '返回视频库' : 'Back to Library'}
+                        <ArrowLeft className="w-5 h-5" />
+                        <span>{t('backToLibrary')}</span>
                     </button>
                 </div>
 
-                {/* Two-column layout */}
-                <div className="flex flex-1 gap-6 p-8 overflow-hidden">
-                    {/* Left: Video Player (60%) - Natural size, no stretching */}
-                    <div className="flex-[3] flex flex-col self-start">
-                        <EnhancedVideoPlayer
-                            videoUrl={`/videos/${selectedVideo.videoFile}`}
-                            title={selectedVideo.title}
-                            subtitles={subtitles}
-                            onTimeUpdate={setCurrentVideoTime}
-                        />
-                    </div>
+                {/* Responsive video player layout */}
+                <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+                    {/* Mobile: Stack vertically | Desktop: Side by side */}
+                    <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
+                        {/* Video Player - Full width on mobile, 60% on desktop */}
+                        <div className="w-full lg:w-3/5">
+                            <EnhancedVideoPlayer
+                                videoUrl={`/videos/${selectedVideo.videoFile}`}
+                                title={selectedVideo.title}
+                                subtitles={subtitles}
+                                onTimeUpdate={setCurrentVideoTime}
+                            />
+                        </div>
 
-                    {/* Right: Content Panel (40%) - Full height, scrollable */}
-                    <div className="flex-[2] flex flex-col h-full overflow-hidden">
-                        <ContentPanel
-                            videoFile={selectedVideo.videoFile}
-                            currentTime={currentVideoTime}
-                        />
+                        {/* Content Panel - Full width on mobile, 40% on desktop */}
+                        <div className="w-full lg:w-2/5">
+                            <ContentPanel
+                                videoFile={selectedVideo.videoFile}
+                                currentTime={currentVideoTime}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>

@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from "react"
 import { Play, Pause, Volume2, VolumeX, Maximize, Settings } from "lucide-react"
 import type { SubtitleEntry } from "@/types/video"
 import { formatTimestamp } from "@/lib/subtitle-parser"
+import { SubtitleSettingsPanel } from "@/components/subtitle-settings-panel"
+import { useSubtitleSettings } from "@/hooks/use-subtitle-settings"
 
 interface EnhancedVideoPlayerProps {
     videoUrl: string
@@ -25,7 +27,19 @@ export function EnhancedVideoPlayer({
     const [duration, setDuration] = useState(0)
     const [playbackSpeed, setPlaybackSpeed] = useState(1)
     const [showSpeedMenu, setShowSpeedMenu] = useState(false)
+    const [showSettings, setShowSettings] = useState(false)
     const [currentSubtitle, setCurrentSubtitle] = useState<SubtitleEntry | null>(null)
+
+    // Subtitle settings
+    const { settings: subtitleSettings } = useSubtitleSettings()
+
+    // Force subtitle re-render when settings change
+    useEffect(() => {
+        // This effect ensures the subtitle display updates when settings change
+        if (currentSubtitle) {
+            setCurrentSubtitle({ ...currentSubtitle })
+        }
+    }, [subtitleSettings.fontSize, subtitleSettings.fontFamily, subtitleSettings.position])
 
     // Play/Pause toggle
     const togglePlay = () => {
@@ -144,8 +158,8 @@ export function EnhancedVideoPlayer({
 
     return (
         <div className="flex h-full flex-col rounded-lg border border-border bg-background overflow-hidden">
-            {/* Video Display */}
-            <div className="relative flex-1 bg-black">
+            {/* Video Container - Constrained aspect ratio */}
+            <div className="relative bg-black aspect-video max-h-[70vh]">
                 <video
                     ref={videoRef}
                     src={videoUrl}
@@ -155,9 +169,26 @@ export function EnhancedVideoPlayer({
 
                 {/* Subtitle Overlay */}
                 {currentSubtitle && (
-                    <div className="absolute bottom-16 left-0 right-0 flex justify-center px-4">
+                    <div
+                        className="absolute left-0 right-0 flex justify-center px-4"
+                        style={{
+                            [subtitleSettings.position === 'top' ? 'top' : subtitleSettings.position === 'bottom' ? 'bottom' : 'top']:
+                                subtitleSettings.position === 'top' ? '4rem' :
+                                    subtitleSettings.position === 'bottom' ? '4rem' :
+                                        '50%',
+                            transform: subtitleSettings.position === 'center' ? 'translateY(-50%)' : undefined
+                        }}
+                    >
                         <div className="rounded bg-black/80 px-4 py-2 text-center text-white shadow-lg">
-                            <p className="text-lg leading-relaxed">{currentSubtitle.text}</p>
+                            <p
+                                style={{
+                                    fontSize: `${subtitleSettings.fontSize}px`,
+                                    fontFamily: subtitleSettings.fontFamily === 'default' ? 'inherit' : subtitleSettings.fontFamily,
+                                }}
+                                className="leading-relaxed"
+                            >
+                                {currentSubtitle.text}
+                            </p>
                         </div>
                     </div>
                 )}
@@ -253,7 +284,16 @@ export function EnhancedVideoPlayer({
                                 </div>
                             )}
                         </div>
+                        {/* Subtitle Settings Button */}
+                        <button
+                            onClick={() => setShowSettings(true)}
+                            className="rounded-md p-2 transition-colors hover:bg-muted touch-target"
+                            title="Subtitle Settings"
+                        >
+                            <Settings className="h-5 w-5" />
+                        </button>
 
+                        {/* Fullscreen */}
                         <button
                             onClick={toggleFullscreen}
                             className="rounded-md p-2 transition-colors hover:bg-muted"
@@ -263,6 +303,12 @@ export function EnhancedVideoPlayer({
                     </div>
                 </div>
             </div>
+
+            {/* Subtitle Settings Panel */}
+            <SubtitleSettingsPanel
+                isOpen={showSettings}
+                onClose={() => setShowSettings(false)}
+            />
         </div>
     )
 }
