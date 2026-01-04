@@ -48,23 +48,21 @@
 
   .dark {
     /* Dark mode colors - British Academic dark theme */
-    --background: 15 15 15;
+    --background: 26 26 26;
     --foreground: 250 250 250;
-    --primary: 250 250 250;
-    --primary-foreground: 15 15 15;
+    --primary: 229 229 229;
+    --primary-foreground: 26 26 26;
     --secondary: 38 38 38;
     --secondary-foreground: 250 250 250;
-    --muted: 26 26 26;
+    --muted: 38 38 38;
     --muted-foreground: 163 163 163;
     --accent: 38 38 38;
     --accent-foreground: 250 250 250;
     --border: 38 38 38;
     --input: 38 38 38;
-    --ring: 250 250 250;
+    --ring: 212 212 212;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
@@ -72,121 +70,106 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
-    /* Modern system font stack with self-hosted fonts first */
-    font-family:
-      'Inter',
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      'SF Pro Text',
-      'Roboto',
-      'Helvetica Neue',
-      system-ui,
-      sans-serif;
-  }
-
-  .font-serif {
-    font-family:
-      'Playfair Display',
-      'Iowan Old Style',
-      'Apple Garamond',
-      'Baskerville',
-      'Times New Roman',
-      'Droid Serif',
-      'Times',
-      serif;
   }
 }
 
-/* Custom scrollbar styling - adapts to dark mode */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  @apply bg-border;
-  border-radius: 3px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted-foreground/30;
-}
-
-/* Smooth transitions for dark mode */
-* {
-  transition-property: background-color, border-color, color;
-  transition-duration: 200ms;
-  transition-timing-function: ease-in-out;
-}
-
-/* Preserve instant transitions for interactive elements */
-button,
-a,
-input,
-textarea {
-  transition-duration: 150ms;
-}
-
-/* Hide scrollbar but keep functionality */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-/* Mobile-specific utilities */
 @layer utilities {
 
-  /* Prevent iOS zoom on input focus */
-  .touch-manipulation {
-    touch-action: manipulation;
-  }
-
-  /* Minimum touch target size (44x44px) */
+  /* Touch-optimized tap targets */
   .touch-target {
     @apply min-h-[44px] min-w-[44px];
   }
 
-  /* Prevent text selection on double-tap */
+  .touch-manipulation {
+    touch-action: manipulation;
+  }
+
+  /* Prevent text selection */
   .no-select {
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
     user-select: none;
-    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
-  /* Mobile-optimized tap highlights */
-  .tap-highlight {
-    -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  /* Smooth scrolling */
+  .smooth-scroll {
+    scroll-behavior: smooth;
   }
 
-  .dark .tap-highlight {
-    -webkit-tap-highlight-color: rgba(255, 255, 255, 0.1);
+  /* Glass morphism effect */
+  .glass {
+    @apply bg-white/10 backdrop-blur-md border border-white/20;
   }
 
-  /* Safe area padding for iOS notches */
-  .safe-area-inset {
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-primary/60;
   }
 
-  .safe-area-inset-top {
-    padding-top: env(safe-area-inset-top);
+  /* Modern shadow */
+  .modern-shadow {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   }
 
-  .safe-area-inset-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
+  .dark .modern-shadow {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
   }
 
-  /* Gesture feedback animations */
+  /* Category badge colors */
+  .category-technology {
+    @apply bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400;
+  }
+
+  .category-business {
+    @apply bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400;
+  }
+
+  .category-culture {
+    @apply bg-pink-500/10 text-pink-600 dark:bg-pink-500/20 dark:text-pink-400;
+  }
+
+  .category-food {
+    @apply bg-orange-500/10 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400;
+  }
+
+  .category-education {
+    @apply bg-green-500/10 text-green-600 dark:bg-green-500/20 dark:text-green-400;
+  }
+
+  .category-travel {
+    @apply bg-teal-500/10 text-teal-600 dark:bg-teal-500/20 dark:text-teal-400;
+  }
+
+  .category-art {
+    @apply bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400;
+  }
+
+  .category-wellness {
+    @apply bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400;
+  }
+
+  .category-engineering {
+    @apply bg-gray-500/10 text-gray-600 dark:bg-gray-500/20 dark:text-gray-400;
+  }
+
+  .category-nature {
+    @apply bg-lime-500/10 text-lime-600 dark:bg-lime-500/20 dark:text-lime-400;
+  }
+
+  /* Difficulty badge colors */
+  .difficulty-beginner {
+    @apply bg-green-500/10 text-green-600 dark:bg-green-500/20 dark:text-green-400;
+  }
+
+  .difficulty-intermediate {
+    @apply bg-yellow-500/10 text-yellow-600 dark:bg-yellow-500/20 dark:text-yellow-400;
+  }
+
+  .difficulty-advanced {
+    @apply bg-red-500/10 text-red-600 dark:bg-red-500/20 dark:text-red-400;
+  }
+
+  /* Swipe feedback animation */
   @keyframes fade-out {
     0% {
       opacity: 1;
@@ -202,4 +185,45 @@ textarea {
   .animate-fade-out {
     animation: fade-out 0.8s ease-out forwards;
   }
+}
+
+/* ==================================
+   Accessibility: Reduced Motion
+   ================================== */
+
+/* Respect user preferences for accessibility */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Disable swipe feedback animation */
+  .animate-fade-out {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* ==================================
+   Focus Styles for Keyboard Navigation
+   ================================== */
+
+/* Enhanced focus indicators for better accessibility */
+*:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }

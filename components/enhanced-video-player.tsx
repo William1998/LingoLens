@@ -123,6 +123,45 @@ export function EnhancedVideoPlayer({
         swipeThreshold: 50
     })
 
+    // Keyboard shortcuts for accessibility
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            const video = videoRef.current
+            if (!video) return
+
+            // Prevent if user is typing in an input field
+            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+                return
+            }
+
+            switch (e.key.toLowerCase()) {
+                case ' ': // Space - Play/Pause
+                    e.preventDefault()
+                    togglePlay()
+                    break
+                case 'arrowleft': // Left arrow - Rewind 5s
+                    e.preventDefault()
+                    seekByDelta(-5)
+                    break
+                case 'arrowright': // Right arrow - Forward 5s
+                    e.preventDefault()
+                    seekByDelta(5)
+                    break
+                case 'f': // F - Toggle fullscreen
+                    e.preventDefault()
+                    toggleFullscreen()
+                    break
+                case 'm': // M - Toggle mute
+                    e.preventDefault()
+                    video.muted = !video.muted
+                    break
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
+    }, [isPlaying])
+
     // Listen for seek events from vocabulary panel
     useEffect(() => {
         const handleSeekToTime = (event: CustomEvent) => {
@@ -203,8 +242,8 @@ export function EnhancedVideoPlayer({
 
     return (
         <div className="flex h-full flex-col rounded-lg border border-border bg-background overflow-hidden">
-            {/* Video Container - Constrained aspect ratio */}
-            <div ref={videoContainerRef} className="relative bg-black aspect-video max-h-[70vh]">
+            {/* Video Container - Constrained aspect ratio with responsive max-height */}
+            <div ref={videoContainerRef} className="relative bg-black aspect-video max-h-[70vh] xl:max-h-[65vh] 2xl:max-h-[800px]">
                 <video
                     ref={videoRef}
                     src={videoUrl}

@@ -67,9 +67,22 @@ export default function Home() {
                 {/* Responsive video player layout */}
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Two-column layout - Video on left, Content on right */}
-                    <div className="grid grid-cols-1 lg:grid-cols-[60%_40%] gap-6 h-[calc(100vh-12rem)]">
-                        {/* Video Player - Fixed, no scrolling */}
-                        <div className="flex items-start">
+                    {/* Mobile: stack vertically | Tablet: 60/40 | Desktop: 55/45 | Ultra-wide: centered with max-width */}
+                    <div className="
+                        grid grid-cols-1 
+                        lg:grid-cols-[60%_40%] 
+                        xl:grid-cols-[55%_45%]
+                        gap-4 lg:gap-6
+                        h-auto lg:h-[calc(100vh-12rem)]
+                        2xl:max-w-[1800px] 2xl:mx-auto
+                    ">
+                        {/* Video Player - Sticky on mobile, fixed on desktop */}
+                        <div className="
+                            flex items-start 
+                            sticky top-0 z-10 lg:static
+                            bg-background lg:bg-transparent
+                            pb-4 lg:pb-0
+                        ">
                             <EnhancedVideoPlayer
                                 videoUrl={`/videos/${selectedVideo.videoFile}`}
                                 title={selectedVideo.title}
@@ -78,8 +91,11 @@ export default function Home() {
                             />
                         </div>
 
-                        {/* Content Panel - Scrollable */}
-                        <div className="overflow-y-auto">
+                        {/* Content Panel - Scrollable on desktop, natural scroll on mobile */}
+                        <div className="
+                            overflow-y-auto
+                            max-h-[calc(100vh-25rem)] lg:max-h-full
+                        ">
                             <ContentPanel
                                 videoFile={selectedVideo.videoFile}
                                 currentTime={currentVideoTime}

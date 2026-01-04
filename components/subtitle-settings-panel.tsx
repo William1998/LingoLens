@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Settings, X } from 'lucide-react'
 import { useSubtitleSettings, type SubtitleSettings } from '@/hooks/use-subtitle-settings'
 import { useI18n } from '@/contexts/i18n-context'
@@ -10,6 +11,20 @@ interface SubtitleSettingsPanelProps {
 export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanelProps) {
     const { t } = useI18n()
     const { settings, updateSettings, resetSettings } = useSubtitleSettings()
+
+    // Handle ESC key to close panel
+    useEffect(() => {
+        if (!isOpen) return
+
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                onClose()
+            }
+        }
+
+        window.addEventListener('keydown', handleEscape)
+        return () => window.removeEventListener('keydown', handleEscape)
+    }, [isOpen, onClose])
 
     if (!isOpen) return null
 
@@ -52,6 +67,11 @@ export function SubtitleSettingsPanel({ isOpen, onClose }: SubtitleSettingsPanel
                             step="1"
                             value={settings.fontSize}
                             onChange={(e) => updateSettings({ fontSize: parseInt(e.target.value) })}
+                            aria-label={t('subtitleSettings.fontSize')}
+                            aria-valuemin={12}
+                            aria-valuemax={24}
+                            aria-valuenow={settings.fontSize}
+                            aria-valuetext={`${settings.fontSize} pixels`}
                             className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer touch-manipulation
                                 [&::-webkit-slider-thumb]:appearance-none
                                 [&::-webkit-slider-thumb]:w-4

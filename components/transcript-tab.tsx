@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { Play } from 'lucide-react'
 import type { VocabularyWord, TranscriptEntry } from '@/types/video'
 import { useI18n } from '@/contexts/i18n-context'
@@ -15,7 +15,7 @@ interface TranscriptTabProps {
     onVocabularyWordClick: (word: string) => void
 }
 
-export function TranscriptTab({
+function TranscriptTabComponent({
     transcript,
     vocabulary,
     currentTime = 0,
@@ -205,3 +205,6 @@ export function TranscriptTab({
         </div>
     )
 }
+
+// Memoize component to prevent unnecessary re-renders
+export const TranscriptTab = React.memo(TranscriptTabComponent)
