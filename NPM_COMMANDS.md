@@ -270,11 +270,8 @@ cp ~/Downloads/my-video.vtt public/videos/transcripts/
 # Scan all videos in /public/videos/
 npm run discover-videos
 
-# Process specific video only
-npm run discover-videos -- wellness-001.mp4
-
-# Process multiple specific videos
-npm run discover-videos -- wellness-001.mp4 wellness-002.mp4
+# NOTE: discover-videos does NOT support filtering by specific videos
+# It always processes all .mp4 files found in /public/videos/
 ```
 **What it does**: Updates `data/videos.ts` with metadata (title, category, duration, file paths)
 
@@ -285,11 +282,17 @@ npm run discover-videos -- wellness-001.mp4 wellness-002.mp4
 # Generate thumbnails for all videos
 npm run generate-thumbnails
 
-# Generate thumbnail for specific video
-npm run generate-thumbnails -- wellness-001.mp4
+# Generate thumbnail for specific video (use video ID without .mp4)
+npm run generate-thumbnails -- --videos=wellness-001
 
-# Skip if thumbnail already exists
-npm run generate-thumbnails -- --skip-existing wellness-001.mp4
+# Generate for multiple videos
+npm run generate-thumbnails -- --videos=wellness-001,wellness-002
+
+# Generate for all videos in a category
+npm run generate-thumbnails -- --category=wellness
+
+# Force regenerate existing thumbnails
+npm run generate-thumbnails -- --force --videos=wellness-001
 ```
 **Requirements**: 
 - `ffmpeg` installed on your system
@@ -304,19 +307,22 @@ npm run generate-thumbnails -- --skip-existing wellness-001.mp4
 # Extract vocab for all videos with transcripts
 npm run extract-vocab
 
-# Extract for specific video
-npm run extract-vocab -- wellness-001.mp4
+# Extract for specific video (use video ID without .mp4)
+npm run extract-vocab -- --videos=wellness-001
+
+# Extract for multiple videos
+npm run extract-vocab -- --videos=wellness-001,wellness-002,video-food-001
+
+# Extract for all videos in a category
+npm run extract-vocab -- --category=food
 
 # Dry run - preview without saving
-npm run extract-vocab:dry-run
-
-# Dry run for specific video
-npm run extract-vocab:dry-run -- wellness-001.mp4
+npm run extract-vocab -- --dry-run
 
 # Force regenerate even if vocab exists
-npm run extract-vocab -- --force wellness-001.mp4
+npm run extract-vocab -- --force --videos=wellness-001
 ```
-**Requirements**: `OPENAI_API_KEY` in `.env.local`
+**Requirements**: `GEMINI_API_KEY` in `.env.local`
 
 **Output**: Creates JSON files in `/public/videos/vocabulary/`
 ```json
@@ -341,18 +347,21 @@ npm run extract-vocab -- --force wellness-001.mp4
 # Generate Chinese translations for all transcripts
 npm run generate-translations
 
-# Translate specific video
-npm run generate-translations -- wellness-001.mp4
+# Translate specific video (use video ID without .mp4 extension)
+npm run generate-translations -- --videos=wellness-001
+
+# Translate multiple specific videos
+npm run generate-translations -- --videos=wellness-001,wellness-002,video-food-001
+
+# Translate all videos in a category
+npm run generate-translations -- --category=wellness
 
 # Force regenerate existing translations
-npm run generate-translations -- --force wellness-001.mp4
-
-# Skip videos that already have translations
-npm run generate-translations -- --skip-existing
+npm run generate-translations -- --force --videos=wellness-001
 ```
-**Requirements**: `OPENAI_API_KEY` in `.env.local`
+**Requirements**: `GEMINI_API_KEY` in `.env.local`
 
-**Output**: Creates JSON files in `/public/videos/translations/`
+**Output**: Creates `.transcript.json` files next to each `.ttml` file
 
 ---
 
@@ -361,14 +370,20 @@ npm run generate-translations -- --skip-existing
 # Auto-generate descriptions for all videos
 npm run generate-descriptions
 
-# Generate for specific video
-npm run generate-descriptions -- wellness-001.mp4
+# Generate for specific video (use video ID without .mp4)
+npm run generate-descriptions -- --videos=wellness-001
+
+# Generate for multiple videos
+npm run generate-descriptions -- --videos=wellness-001,wellness-002
+
+# Generate for all videos in a category
+npm run generate-descriptions -- --category=wellness
 
 # Overwrite existing descriptions
-npm run generate-descriptions -- --force wellness-001.mp4
+npm run generate-descriptions -- --force --videos=wellness-001
 ```
 **Requirements**: 
-- `OPENAI_API_KEY` in `.env.local`
+- `OPENAI_API_KEY` or `GEMINI_API_KEY` in `.env.local`
 - Transcripts must exist
 
 **Output**: Updates video metadata in `data/videos.ts` with AI-generated descriptions
@@ -377,14 +392,10 @@ npm run generate-descriptions -- --force wellness-001.mp4
 
 #### 7. Analyze Difficulty
 ```bash
-# Analyze difficulty for all videos
-npm run analyze-difficulty
+# NOTE: This script is primarily used internally by discover-videos
+# To analyze difficulty, run discover-videos with --analyze-difficulty flag:
 
-# Analyze specific video
-npm run analyze-difficulty -- wellness-001.mp4
-
-# Re-analyze even if difficulty exists
-npm run analyze-difficulty -- --force wellness-001.mp4
+npm run discover-videos -- --analyze-difficulty
 ```
 **Requirements**: `GEMINI_API_KEY` in `.env.local`
 
@@ -397,14 +408,10 @@ npm run analyze-difficulty -- --force wellness-001.mp4
 # Validate all videos have required files
 npm run check-content
 
-# Check specific video
-npm run check-content -- wellness-001.mp4
-
-# Detailed report with file sizes
-npm run check-content -- --verbose
-
 # Check only specific categories
-npm run check-content -- --category wellness
+npm run check-content -- --category=wellness
+
+# Note: This script validates all videos, no single video filtering available
 ```
 **Output**: Report showing:
 - ✅ Videos with all required files
@@ -423,26 +430,27 @@ cp ~/Downloads/wellness-005.mp4 public/videos/
 cp ~/Downloads/wellness-005.vtt public/videos/transcripts/
 
 # 2. Update video catalog
-npm run discover-videos -- wellness-005.mp4
+npm run discover-videos
 
 # 3. Generate thumbnail
-npm run generate-thumbnails -- wellness-005.mp4
+npm run generate-thumbnails -- --videos=wellness-005
 
 # 4. Extract vocabulary (preview first)
-npm run extract-vocab:dry-run -- wellness-005.mp4
-npm run extract-vocab -- wellness-005.mp4
+npm run extract-vocab -- --dry-run --videos=wellness-005
+npm run extract-vocab -- --videos=wellness-005
 
 # 5. Generate translations
-npm run generate-translations -- wellness-005.mp4
+npm run generate-translations -- --videos=wellness-005
 
 # 6. Auto-generate description
-npm run generate-descriptions -- wellness-005.mp4
+npm run generate-descriptions -- --videos=wellness-005
 
-# 7. Analyze difficulty
-npm run analyze-difficulty -- wellness-005.mp4
+# 7. Analyze difficulty (done automatically during discover-videos)
+# If you need to re-analyze, run:
+# npm run discover-videos -- --analyze-difficulty
 
 # 8. Verify everything is ready
-npm run check-content -- wellness-005.mp4
+npm run check-content
 
 # 9. Preview in browser
 npm run dev
@@ -463,8 +471,8 @@ npm run generate-thumbnails
 # 3. Extract vocabulary for all
 npm run extract-vocab
 
-# 4. Translate all
-npm run generate-translations
+# 4. Translate all in wellness category
+npm run generate-translations -- --category=wellness
 
 # 5. Analyze all
 npm run analyze-difficulty
