@@ -14,11 +14,12 @@ import { VocabularyPanelContent } from './vocabulary-panel'
 interface ContentPanelProps {
     videoFile?: string
     currentTime?: number
+    onSentenceClick?: (sentenceIndex: number) => void
 }
 
 type TabType = 'transcript' | 'vocabulary'
 
-export function ContentPanel({ videoFile, currentTime }: ContentPanelProps) {
+export function ContentPanel({ videoFile, currentTime, onSentenceClick }: ContentPanelProps) {
     const { t } = useI18n()
     const [activeTab, setActiveTab] = useState<TabType>('transcript')
     const [vocabulary, setVocabulary] = useState<VocabularyWord[]>([])
@@ -145,6 +146,7 @@ export function ContentPanel({ videoFile, currentTime }: ContentPanelProps) {
                                 currentTime={currentTime}
                                 onTimestampClick={handleTimestampClick}
                                 onVocabularyWordClick={handleVocabularyWordClick}
+                                onSentenceClick={onSentenceClick}
                             />
                         )}
 

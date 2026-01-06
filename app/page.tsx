@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, Star } from "lucide-react"
 import { Header } from "@/components/header"
 import { CategoryFilter } from "@/components/category-filter"
 import { VideoLibrary } from "@/components/video-library"
@@ -11,6 +11,8 @@ import { getAllVideos } from "@/data/videos"
 import { parseSubtitles } from "@/lib/subtitle-parser"
 import type { Category, VideoMetadata, SubtitleEntry } from "@/types/video"
 import { useI18n } from "@/contexts/i18n-context"
+import { useRepeatMode } from "@/hooks/use-repeat-mode"
+import { useFavorites } from "@/hooks/use-favorites"
 
 export default function Home() {
     const { t, locale } = useI18n()
@@ -21,6 +23,19 @@ export default function Home() {
     const [currentVideoTime, setCurrentVideoTime] = useState(0)
 
     const videos = getAllVideos()
+
+    // Repeat mode hook - using video file as ID
+    const {
+        repeatMode,
+        currentSentenceIndex,
+        isVideoLoop,
+        isSentenceLoop,
+        setRepeatMode,
+        setCurrentSentenceIndex
+    } = useRepeatMode(selectedVideo?.videoFile || '')
+
+    // Favorites hook
+    const { toggleFavorite, isFavorite } = useFavorites()
 
     // Load subtitles when video is selected
     useEffect(() => {
@@ -46,6 +61,12 @@ export default function Home() {
 
         loadSubtitles()
     }, [selectedVideo])
+
+    // Handle sentence click - activate sentence loop mode
+    const handleSentenceClick = (sentenceIndex: number) => {
+        setCurrentSentenceIndex(sentenceIndex)
+        setRepeatMode('sentence')
+    }
 
     // Video player view
     if (selectedVideo) {
@@ -78,16 +99,39 @@ export default function Home() {
                     ">
                         {/* Video Player - Sticky on mobile, fixed on desktop */}
                         <div className="
-                            flex items-start 
+                            flex items-start flex-col gap-4
                             sticky top-0 z-10 lg:static
                             bg-background lg:bg-transparent
                             pb-4 lg:pb-0
                         ">
+                            {/* Video Title & Favorite */}
+                            <div className="flex items-center justify-between w-full mb-2">
+                                <h1 className="text-xl font-bold line-clamp-2">{selectedVideo.title}</h1>
+                                <button
+                                    onClick={() => toggleFavorite('video', selectedVideo.videoFile, { title: selectedVideo.title })}
+                                    className="p-2 rounded-full hover:bg-muted transition-colors"
+                                    title={isFavorite('video', selectedVideo.videoFile) ? "Remove from favorites" : "Add to favorites"}
+                                >
+                                    <Star
+                                        className={`w-6 h-6 ${isFavorite('video', selectedVideo.videoFile)
+                                            ? "fill-yellow-400 text-yellow-400"
+                                            : "text-muted-foreground"
+                                            }`}
+                                    />
+                                </button>
+                            </div>
+
                             <EnhancedVideoPlayer
                                 videoUrl={`/videos/${selectedVideo.videoFile}`}
                                 title={selectedVideo.title}
                                 subtitles={subtitles}
                                 onTimeUpdate={setCurrentVideoTime}
+                                videoId={selectedVideo.videoFile}
+                                repeatMode={repeatMode}
+                                currentSentenceIndex={currentSentenceIndex}
+                                isVideoLoop={isVideoLoop}
+                                isSentenceLoop={isSentenceLoop}
+                                onRepeatModeChange={setRepeatMode}
                             />
                         </div>
 
@@ -99,6 +143,7 @@ export default function Home() {
                             <ContentPanel
                                 videoFile={selectedVideo.videoFile}
                                 currentTime={currentVideoTime}
+                                onSentenceClick={handleSentenceClick}
                             />
                         </div>
                     </div>

@@ -1,11 +1,12 @@
 'use client'
 
 import React, { useState, useEffect, useRef, useMemo } from 'react'
-import { Play } from 'lucide-react'
+import { Play, Star } from 'lucide-react'
 import type { VocabularyWord, TranscriptEntry } from '@/types/video'
 import { useI18n } from '@/contexts/i18n-context'
 import { useGesture } from '@/hooks/use-gesture'
 import { VocabWordButton } from './vocab-word-button'
+import { useFavorites } from '@/hooks/use-favorites'
 
 interface TranscriptTabProps {
     transcript: TranscriptEntry[]
@@ -13,6 +14,7 @@ interface TranscriptTabProps {
     currentTime?: number
     onTimestampClick: (timeInSeconds: number) => void
     onVocabularyWordClick: (word: string) => void
+    onSentenceClick?: (sentenceIndex: number) => void
 }
 
 function TranscriptTabComponent({
@@ -20,9 +22,11 @@ function TranscriptTabComponent({
     vocabulary,
     currentTime = 0,
     onTimestampClick,
-    onVocabularyWordClick
+    onVocabularyWordClick,
+    onSentenceClick
 }: TranscriptTabProps) {
     const { t } = useI18n()
+    const { toggleFavorite, isFavorite } = useFavorites()
     const [currentIndex, setCurrentIndex] = useState(0)
     const [longPressWord, setLongPressWord] = useState<VocabularyWord | null>(null)
     const [tooltipPosition, setTooltipPosition] = useState<{ x: number; y: number } | null>(null)
@@ -141,30 +145,62 @@ function TranscriptTabComponent({
                     entry.vocabularyWords || []
                 )
 
+                // Create a unique ID for the sentence (using timestamp + index or content hash would be better, but index/time works for now)
+                const sentenceId = `${entry.timestamp}-${index}`
+
                 return (
                     <div
                         key={entry.index}
                         id={`transcript-${index}`}
-                        onClick={() => onTimestampClick(entry.timeInSeconds)}
+                        onClick={() => {
+                            onTimestampClick(entry.timeInSeconds)
+                            onSentenceClick?.(index)
+                        }}
                         className={`
-                            group cursor-pointer rounded-lg border p-3 transition-all
+                            group cursor-pointer rounded-lg border p-3 transition-all relative
                             ${isActive
                                 ? 'border-primary bg-yellow-50 dark:bg-yellow-900/20 shadow-md'
                                 : 'border-border bg-background hover:border-primary/50 hover:shadow-sm'
                             }
                         `}
                     >
-                        {/* Timestamp */}
-                        <div className="flex items-center gap-2 mb-2">
-                            <button className="flex items-center gap-1 text-xs font-mono text-muted-foreground hover:text-primary transition-colors">
-                                <Play className="h-3 w-3" />
-                                {entry.timestamp}
+                        {/* Timestamp & Actions */}
+                        <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                                <button className="flex items-center gap-1 text-xs font-mono text-muted-foreground hover:text-primary transition-colors">
+                                    <Play className="h-3 w-3" />
+                                    {entry.timestamp}
+                                </button>
+                                {entry.vocabularyWords && entry.vocabularyWords.length > 0 && (
+                                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">
+                                        {entry.vocabularyWords.length} {entry.vocabularyWords.length === 1 ? 'word' : 'words'}
+                                    </span>
+                                )}
+                            </div>
+
+                            {/* Favorite Button */}
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation() // Prevent seeking when clicking star
+                                    toggleFavorite('sentence', sentenceId, {
+                                        text: entry.english,
+                                        translation: entry.chinese,
+                                        timestamp: entry.timestamp
+                                    })
+                                }}
+                                className={`
+                                    p-1.5 rounded-full hover:bg-muted transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100
+                                    ${isFavorite('sentence', sentenceId) ? 'opacity-100' : ''}
+                                `}
+                                title={isFavorite('sentence', sentenceId) ? "Remove from favorites" : "Save sentence"}
+                            >
+                                <Star
+                                    className={`h-4 w-4 ${isFavorite('sentence', sentenceId)
+                                        ? 'fill-yellow-400 text-yellow-400'
+                                        : 'text-muted-foreground'
+                                        }`}
+                                />
                             </button>
-                            {entry.vocabularyWords && entry.vocabularyWords.length > 0 && (
-                                <span className="text-xs px-1.5 py-0.5 rounded-full bg-primary/10 text-primary">
-                                    {entry.vocabularyWords.length} {entry.vocabularyWords.length === 1 ? 'word' : 'words'}
-                                </span>
-                            )}
                         </div>
 
                         {/* English text with highlighted vocabulary */}
@@ -190,8 +226,27 @@ function TranscriptTabComponent({
                         transform: 'translate(-50%, -100%)'
                     }}
                 >
-                    <div className="bg-background border-2 border-primary rounded-lg shadow-xl p-4 mb-2 max-w-xs animate-in fade-in zoom-in duration-200">
-                        <div className="text-lg font-bold mb-1">{longPressWord.word}</div>
+                    <div className="bg-background border-2 border-primary rounded-lg shadow-xl p-4 mb-2 max-w-xs animate-in fade-in zoom-in duration-200 pointer-events-auto">
+                        <div className="flex items-start justify-between gap-4 mb-1">
+                            <div className="text-lg font-bold">{longPressWord.word}</div>
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation()
+                                    toggleFavorite('word', longPressWord.word, {
+                                        definition: longPressWord.definition,
+                                        phonetic: longPressWord.phonetic
+                                    })
+                                }}
+                                className="p-1 -mr-1 rounded-full hover:bg-muted transition-colors"
+                            >
+                                <Star
+                                    className={`h-4 w-4 ${isFavorite('word', longPressWord.word)
+                                            ? 'fill-yellow-400 text-yellow-400'
+                                            : 'text-muted-foreground'
+                                        }`}
+                                />
+                            </button>
+                        </div>
                         {longPressWord.phonetic && (
                             <div className="text-sm text-muted-foreground mb-2">{longPressWord.phonetic}</div>
                         )}

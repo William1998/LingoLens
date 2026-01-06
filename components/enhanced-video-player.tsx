@@ -6,11 +6,22 @@ import { SubtitleSettingsPanel } from "@/components/subtitle-settings-panel"
 import { useSubtitleSettings } from "@/hooks/use-subtitle-settings"
 import { useGesture } from "@/hooks/use-gesture"
 
+import { RepeatModeSelector } from "@/components/repeat-mode-selector"
+
+import { RepeatMode } from "@/hooks/use-repeat-mode"
+
 interface EnhancedVideoPlayerProps {
     videoUrl: string
     title: string
     subtitles?: SubtitleEntry[]
     onTimeUpdate?: (currentTime: number) => void
+    videoId: string // For repeat mode persistence
+    // Repeat mode props passed from parent
+    repeatMode: RepeatMode
+    currentSentenceIndex: number | null
+    isVideoLoop: boolean
+    isSentenceLoop: boolean
+    onRepeatModeChange: (mode: RepeatMode) => void
 }
 
 const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.5]
@@ -19,7 +30,13 @@ export function EnhancedVideoPlayer({
     videoUrl,
     title,
     subtitles = [],
-    onTimeUpdate
+    onTimeUpdate,
+    videoId,
+    repeatMode,
+    currentSentenceIndex,
+    isVideoLoop,
+    isSentenceLoop,
+    onRepeatModeChange
 }: EnhancedVideoPlayerProps) {
     const videoRef = useRef<HTMLVideoElement>(null)
     const [isPlaying, setIsPlaying] = useState(false)
@@ -208,10 +225,27 @@ export function EnhancedVideoPlayer({
 
             // Notify parent component
             onTimeUpdate?.(video.currentTime)
+
+            // Sentence loop: check if we've reached the end of current sentence
+            if (isSentenceLoop && currentSentenceIndex !== null && subtitles[currentSentenceIndex]) {
+                const currentSentence = subtitles[currentSentenceIndex]
+                if (video.currentTime >= currentSentence.endTime) {
+                    // Loop back to start of sentence
+                    video.currentTime = currentSentence.startTime
+                    video.play()
+                }
+            }
         }
 
         const handleEnded = () => {
-            setIsPlaying(false)
+            // Video loop: restart video
+            if (isVideoLoop) {
+                video.currentTime = 0
+                video.play()
+                setIsPlaying(true)
+            } else {
+                setIsPlaying(false)
+            }
         }
 
         // Sync isPlaying state with actual video playback
@@ -236,7 +270,7 @@ export function EnhancedVideoPlayer({
             video.removeEventListener('play', handlePlay)
             video.removeEventListener('pause', handlePause)
         }
-    }, [subtitles, onTimeUpdate])
+    }, [subtitles, onTimeUpdate, isVideoLoop, isSentenceLoop, currentSentenceIndex])
 
     const progress = duration > 0 ? (currentTime / duration) * 100 : 0
 
@@ -384,6 +418,13 @@ export function EnhancedVideoPlayer({
                                 </div>
                             )}
                         </div>
+
+                        {/* Repeat Mode Control */}
+                        <RepeatModeSelector
+                            repeatMode={repeatMode}
+                            onRepeatModeChange={onRepeatModeChange}
+                        />
+
                         {/* Subtitle Settings Button */}
                         <button
                             onClick={() => setShowSettings(true)}

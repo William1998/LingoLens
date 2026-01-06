@@ -1,14 +1,16 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Clock, Book } from "lucide-react"
+import { Clock, Book, Star } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import { useI18n } from "@/contexts/i18n-context"
+import { useFavorites } from "@/hooks/use-favorites"
 import { loadVocabularyForVideo } from "@/lib/vocabulary-loader"
 import type { VocabularyWord, VocabularyData } from "@/types/video"
 
 function VocabularyCard({ word }: { word: VocabularyWord }) {
     const { t } = useI18n()
+    const { toggleFavorite, isFavorite } = useFavorites()
     const [isExpanded, setIsExpanded] = useState(false)
     const [currentTimestampIndex, setCurrentTimestampIndex] = useState(0)
 
@@ -61,17 +63,41 @@ function VocabularyCard({ word }: { word: VocabularyWord }) {
         setIsExpanded(!isExpanded)
     }
 
+    const handleFavoriteClick = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        toggleFavorite('word', word.word, {
+            definition: word.definition,
+            phonetic: word.phonetic
+        })
+    }
+
     return (
         <div
             className="group cursor-pointer rounded-lg border border-border bg-background p-4 transition-all hover:border-primary/30 hover:shadow-md"
             onClick={handleCardClick}
         >
-            <div className="mb-2 flex items-start justify-between">
+            <div className="mb-2 flex items-start justify-between gap-3">
                 <div className="flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
-                            {word.word}
-                        </h3>
+                    <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                        <div className="flex items-center gap-2">
+                            <h3 className="text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
+                                {word.word}
+                            </h3>
+                            <button
+                                onClick={handleFavoriteClick}
+                                className={`p-1 rounded-full hover:bg-muted transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100 ${isFavorite('word', word.word) ? 'opacity-100' : ''
+                                    }`}
+                                title={isFavorite('word', word.word) ? "Remove from favorites" : "Save to unique vocabulary"}
+                            >
+                                <Star
+                                    className={`w-4 h-4 ${isFavorite('word', word.word)
+                                            ? "fill-yellow-400 text-yellow-400"
+                                            : "text-muted-foreground"
+                                        }`}
+                                />
+                            </button>
+                        </div>
+
                         {word.partOfSpeech && (
                             <span className="text-xs italic text-muted-foreground">{word.partOfSpeech}</span>
                         )}
