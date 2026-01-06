@@ -22,9 +22,10 @@ export interface CategoryInfo {
 
 export interface SubtitleEntry {
     index: number
-    startTime: number  // seconds
-    endTime: number    // seconds
+    startTime: number
+    endTime: number
     text: string
+    translation?: string
 }
 
 export interface VocabularyWord {

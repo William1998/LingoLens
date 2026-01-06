@@ -4,9 +4,9 @@ import type { VideoMetadata } from '@/types/video'
 // To regenerate: npm run discover-videos
 // Last updated: 2026-01-03T09:39:19.373Z
 
-export const SAMPLE_VIDEOS: VideoMetadata[] = [
+export const sampleVideos: VideoMetadata[] = [
     {
-        id: 'video-biz-001',
+        id: 'business-001',
         title: 'Business 001',
         category: 'business',
         videoFile: 'business/video-biz-001.mp4',
@@ -15,28 +15,6 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
         difficulty: 'intermediate',
         description: `Explore why work can make people unhappy and learn practical English phrases to describe stress, burnout, and boring jobs. The BBC Six Minute English discussion links fast-paced British work culture to mood at work and includes a quick quiz to help learners talk about jobs in English.`,
         thumbnailUrl: '/videos/business/video-biz-001.jpg'
-    },
-    {
-        id: 'video-engineering-001',
-        title: 'Engineering 001',
-        category: 'engineering',
-        videoFile: 'engineering/video-engineering-001.mp4',
-        subtitleFile: 'engineering/video-engineering-001.ttml',
-        duration: 306,
-        difficulty: 'intermediate',
-        description: `Discover how engineers saved the Leaning Tower of Pisa by solving a stubborn problem rooted in marshy ground and a shaky three-meter foundation. This engaging story blends history, science, and English vocabulary as we move from 12th-century construction to 1990 computer models that predicted the tilt and guided safe stabilization.`,
-        thumbnailUrl: '/videos/engineering/video-engineering-001.jpg'
-    },
-    {
-        id: 'video-engineering-002',
-        title: 'Engineering 002',
-        category: 'engineering',
-        videoFile: 'engineering/video-engineering-002.mp4',
-        subtitleFile: 'engineering/video-engineering-002.ttml',
-        duration: 311,
-        difficulty: 'intermediate',
-        description: `This video tells the story of the Hoover Dam, a massive arch-gravity dam on the Colorado River built to provide water and power to the growing Southwest. Learn how seven states cooperated, how workers came seeking jobs during the Great Depression, and how this engineering feat reshaped communities like Boulder City.`,
-        thumbnailUrl: '/videos/engineering/video-engineering-002.jpg'
     },
     {
         id: 'video-engineering-003',
@@ -262,18 +240,18 @@ export const SAMPLE_VIDEOS: VideoMetadata[] = [
 
 // Get all videos
 export function getAllVideos(): VideoMetadata[] {
-    return SAMPLE_VIDEOS
+    return sampleVideos
 }
 
 // Get videos by category
 export function getVideosByCategory(category: string): VideoMetadata[] {
     if (category === 'all') {
-        return SAMPLE_VIDEOS
+        return sampleVideos
     }
-    return SAMPLE_VIDEOS.filter(v => v.category === category)
+    return sampleVideos.filter((v: VideoMetadata) => v.category === category)
 }
 
 // Get video by ID
 export function getVideoById(id: string): VideoMetadata | undefined {
-    return SAMPLE_VIDEOS.find(v => v.id === id)
+    return sampleVideos.find((v: VideoMetadata) => v.id === id)
 }

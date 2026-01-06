@@ -13,7 +13,13 @@
     },
     "tabs": {
         "transcript": "Transcript",
-        "vocabulary": "Vocabulary"
+        "vocabulary": "Vocabulary",
+        "favorites": "Favorites"
+    },
+    "favorites": {
+        "title": "Favorites",
+        "viewFavorites": "View Favorites",
+        "noFavorites": "No favorites yet"
     },
     "vocabulary": {
         "title": "AI Vocabulary Insights",

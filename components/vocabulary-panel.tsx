@@ -8,7 +8,13 @@ import { useFavorites } from "@/hooks/use-favorites"
 import { loadVocabularyForVideo } from "@/lib/vocabulary-loader"
 import type { VocabularyWord, VocabularyData } from "@/types/video"
 
-function VocabularyCard({ word }: { word: VocabularyWord }) {
+type VocabularyCardProps = {
+    word: VocabularyWord
+    videoFile: string
+    videoTitle: string
+}
+
+function VocabularyCard({ word, videoFile, videoTitle }: VocabularyCardProps) {
     const { t } = useI18n()
     const { toggleFavorite, isFavorite } = useFavorites()
     const [isExpanded, setIsExpanded] = useState(false)
@@ -67,7 +73,9 @@ function VocabularyCard({ word }: { word: VocabularyWord }) {
         e.stopPropagation()
         toggleFavorite('word', word.word, {
             definition: word.definition,
-            phonetic: word.phonetic
+            phonetic: word.phonetic,
+            videoId: videoFile,
+            videoTitle: videoTitle
         })
     }
 
@@ -91,8 +99,8 @@ function VocabularyCard({ word }: { word: VocabularyWord }) {
                             >
                                 <Star
                                     className={`w-4 h-4 ${isFavorite('word', word.word)
-                                            ? "fill-yellow-400 text-yellow-400"
-                                            : "text-muted-foreground"
+                                        ? "fill-yellow-400 text-yellow-400"
+                                        : "text-muted-foreground"
                                         }`}
                                 />
                             </button>
@@ -185,16 +193,18 @@ function VocabularyCard({ word }: { word: VocabularyWord }) {
 }
 
 interface VocabularyPanelProps {
-    videoFile?: string
+    videoFile: string
+    videoTitle: string
 }
 
 interface VocabularyPanelContentProps {
     vocabulary: VocabularyWord[]
     videoFile: string
+    videoTitle: string
 }
 
 // Export content component for use in ContentPanel
-export function VocabularyPanelContent({ vocabulary, videoFile }: VocabularyPanelContentProps) {
+export function VocabularyPanelContent({ vocabulary, videoFile, videoTitle }: VocabularyPanelContentProps) {
     const { t } = useI18n()
 
     if (vocabulary.length === 0) {
@@ -213,13 +223,18 @@ export function VocabularyPanelContent({ vocabulary, videoFile }: VocabularyPane
     return (
         <div className="grid gap-3 p-4">
             {vocabulary.map(word => (
-                <VocabularyCard key={word.word} word={word} />
+                <VocabularyCard
+                    key={word.word}
+                    word={word}
+                    videoFile={videoFile}
+                    videoTitle={videoTitle}
+                />
             ))}
         </div>
     )
 }
 
-export function VocabularyPanel({ videoFile }: VocabularyPanelProps) {
+export function VocabularyPanel({ videoFile, videoTitle }: VocabularyPanelProps) {
     const { t } = useI18n()
     const [vocabData, setVocabData] = useState<VocabularyData | null>(null)
     const [loading, setLoading] = useState(false)
@@ -301,7 +316,12 @@ export function VocabularyPanel({ videoFile }: VocabularyPanelProps) {
                 )}
 
                 {!loading && vocabData && vocabData.words.map((word, index) => (
-                    <VocabularyCard key={index} word={word} />
+                    <VocabularyCard
+                        key={index}
+                        word={word}
+                        videoFile={videoFile}
+                        videoTitle={videoTitle}
+                    />
                 ))}
             </div>
         </div>

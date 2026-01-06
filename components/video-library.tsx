@@ -1,44 +1,106 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useEffect, useState } from "react"
+import { Clock } from "lucide-react"
 import { VideoCard } from "./video-card"
 import type { VideoMetadata, Category } from "@/types/video"
-import { useI18n } from "@/contexts/i18n-context"
+import type { DifficultyFilter, WatchedFilter, LengthFilter } from "./advanced-filters"
 
 interface VideoLibraryProps {
     videos: VideoMetadata[]
-    selectedCategory: Category | 'all'
+    selectedCategories: (Category | 'all')[]
+    searchQuery: string
+    difficulty: DifficultyFilter
+    watched: WatchedFilter
+    length: LengthFilter
     onVideoSelect: (video: VideoMetadata) => void
 }
 
-export function VideoLibrary({ videos, selectedCategory, onVideoSelect }: VideoLibraryProps) {
-    const { t } = useI18n()
+export function VideoLibrary({
+    videos,
+    selectedCategories,
+    searchQuery,
+    difficulty,
+    watched,
+    length,
+    onVideoSelect
+}: VideoLibraryProps) {
+    const [watchedVideos, setWatchedVideos] = useState<Set<string>>(new Set())
 
-    // Filter videos by category
-    const filteredVideos = selectedCategory === 'all'
-        ? videos
-        : videos.filter(v => v.category === selectedCategory)
+    // Load watched videos from localStorage
+    useEffect(() => {
+        const stored = localStorage.getItem('lingoLens_watchedVideos')
+        if (stored) {
+            setWatchedVideos(new Set(JSON.parse(stored)))
+        }
+    }, [])
 
-    if (filteredVideos.length === 0) {
-        return (
-            <div className="flex flex-col items-center justify-center py-20">
-                <div className="text-6xl mb-4 opacity-30">📹</div>
-                <p className="text-lg text-muted-foreground">
-                    {t('videoLibrary.noVideos') || 'No videos in this category'}
-                </p>
-            </div>
-        )
-    }
+    // Filter videos by all criteria
+    const filteredVideos = useMemo(() => {
+        return videos.filter(video => {
+            // Category filter
+            const matchesCategory = selectedCategories.includes('all') || selectedCategories.includes(video.category)
+
+            // Search filter
+            const matchesSearch = !searchQuery ||
+                video.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                video.category.toLowerCase().includes(searchQuery.toLowerCase())
+
+            // Difficulty filter
+            const matchesDifficulty = difficulty === 'all' || video.difficulty === difficulty
+
+            // Watched status filter
+            const isWatched = watchedVideos.has(video.id)
+            const matchesWatched = watched === 'all' ||
+                (watched === 'watched' && isWatched) ||
+                (watched === 'unwatched' && !isWatched)
+
+            // Length filter (in seconds)
+            const durationMins = video.duration / 60
+            const matchesLength = length === 'all' ||
+                (length === 'short' && durationMins < 10) ||
+                (length === 'medium' && durationMins >= 10 && durationMins < 20) ||
+                (length === 'long' && durationMins >= 20 && durationMins < 30) ||
+                (length === 'verylong' && durationMins >= 30)
+
+            return matchesCategory && matchesSearch && matchesDifficulty && matchesWatched && matchesLength
+        })
+    }, [videos, selectedCategories, searchQuery, difficulty, watched, length, watchedVideos])
 
     return (
-        <div className="grid grid-cols-1 gap-6 p-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredVideos.map((video) => (
-                <VideoCard
-                    key={video.id}
-                    video={video}
-                    onClick={() => onVideoSelect(video)}
-                />
-            ))}
-        </div>
+        <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            {/* Result count */}
+            {(searchQuery || difficulty !== 'all' || watched !== 'all' || length !== 'all') && (
+                <p className="mb-4 text-sm text-muted-foreground">
+                    Found {filteredVideos.length} video{filteredVideos.length !== 1 ? 's' : ''}
+                </p>
+            )}
+
+            {/* Video Grid */}
+            {filteredVideos.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <div className="rounded-full bg-muted p-6 mb-4">
+                        <Clock className="h-12 w-12 text-muted-foreground opacity-50" />
+                    </div>
+                    <h3 className="text-xl font-semibold mb-2">No videos found</h3>
+                    <p className="text-muted-foreground max-w-md">
+                        {searchQuery
+                            ? `No videos match "${searchQuery}". Try a different search term.`
+                            : "No videos match your selected filters. Try adjusting your criteria."
+                        }
+                    </p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+                    {filteredVideos.map((video) => (
+                        <VideoCard
+                            key={video.videoFile}
+                            video={video}
+                            onClick={() => onVideoSelect(video)}
+                        />
+                    ))}
+                </div>
+            )}
+        </main>
     )
 }

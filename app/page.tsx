@@ -3,10 +3,13 @@
 import { useState, useEffect } from "react"
 import { ArrowLeft, Star } from "lucide-react"
 import { Header } from "@/components/header"
-import { CategoryFilter } from "@/components/category-filter"
+import { CategoryDropdown } from "@/components/category-dropdown"
+import { Breadcrumb } from "@/components/breadcrumb"
+import { AdvancedFilters, type DifficultyFilter, type WatchedFilter, type LengthFilter } from "@/components/advanced-filters"
 import { VideoLibrary } from "@/components/video-library"
 import { EnhancedVideoPlayer } from "@/components/enhanced-video-player"
 import { ContentPanel } from "@/components/content-panel"
+import { FavoritesPanel } from "@/components/favorites-panel"
 import { getAllVideos } from "@/data/videos"
 import { parseSubtitles } from "@/lib/subtitle-parser"
 import type { Category, VideoMetadata, SubtitleEntry } from "@/types/video"
@@ -16,13 +19,45 @@ import { useFavorites } from "@/hooks/use-favorites"
 
 export default function Home() {
     const { t, locale } = useI18n()
-    const [selectedCategory, setSelectedCategory] = useState<Category | 'all'>('all')
+    const [selectedCategories, setSelectedCategories] = useState<(Category | 'all')[]>(['all'])
+    const [searchQuery, setSearchQuery] = useState('')
+    const [difficulty, setDifficulty] = useState<DifficultyFilter>('all')
+    const [watched, setWatched] = useState<WatchedFilter>('all')
+    const [length, setLength] = useState<LengthFilter>('all')
     const [selectedVideo, setSelectedVideo] = useState<VideoMetadata | null>(null)
     const [subtitles, setSubtitles] = useState<SubtitleEntry[]>([])
     const [isLoadingSubtitles, setIsLoadingSubtitles] = useState(false)
     const [currentVideoTime, setCurrentVideoTime] = useState(0)
 
     const videos = getAllVideos()
+
+    // Simple video tracking: mark as watched when opened
+    const handleVideoSelect = (video: VideoMetadata) => {
+        // Mark video as watched
+        const watched = JSON.parse(localStorage.getItem('lingoLens_watchedVideos') || '[]')
+        if (!watched.includes(video.id)) {
+            watched.push(video.id)
+            localStorage.setItem('lingoLens_watchedVideos', JSON.stringify(watched))
+        }
+
+        // Update daily minutes (simple estimate: 5 minutes per video opened)
+        const today = new Date().toDateString()
+        const stored = localStorage.getItem('lingoLens_dailyMinutes')
+        let dailyData = stored ? JSON.parse(stored) : { date: today, minutes: 0 }
+
+        if (dailyData.date !== today) {
+            dailyData = { date: today, minutes: 0 }
+        }
+
+        dailyData.minutes += 5 // Add 5 minutes per video
+        localStorage.setItem('lingoLens_dailyMinutes', JSON.stringify(dailyData))
+
+        // Trigger header refresh by dispatching custom event
+        window.dispatchEvent(new Event('storage'))
+
+        setSelectedVideo(video)
+    }
+
 
     // Repeat mode hook - using video file as ID
     const {
@@ -120,7 +155,6 @@ export default function Home() {
                                     />
                                 </button>
                             </div>
-
                             <EnhancedVideoPlayer
                                 videoUrl={`/videos/${selectedVideo.videoFile}`}
                                 title={selectedVideo.title}
@@ -142,8 +176,13 @@ export default function Home() {
                         ">
                             <ContentPanel
                                 videoFile={selectedVideo.videoFile}
+                                videoTitle={selectedVideo.title}
                                 currentTime={currentVideoTime}
                                 onSentenceClick={handleSentenceClick}
+                                onPlayVideo={(videoId) => {
+                                    const video = videos.find(v => v.videoFile === videoId)
+                                    if (video) handleVideoSelect(video)
+                                }}
                             />
                         </div>
                     </div>
@@ -155,15 +194,48 @@ export default function Home() {
     // Library view
     return (
         <div className="flex min-h-screen flex-col">
-            <Header />
-            <CategoryFilter
-                selectedCategory={selectedCategory}
-                onCategoryChange={setSelectedCategory}
+            <Header
+                showSearch
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                onFavoritesClick={() => setSelectedVideo({
+                    videoFile: '',
+                    title: '',
+                    subtitleFile: '',
+                    category: 'business',
+                    duration: 0
+                } as any)}
             />
+
+            {/* Breadcrumb and Filter Row */}
+            <div className="border-b border-border bg-background px-8 py-4">
+                <div className="flex items-center justify-between">
+                    <Breadcrumb items={[{ label: 'Library' }]} />
+                    <div className="flex items-center gap-3">
+                        <CategoryDropdown
+                            selectedCategories={selectedCategories}
+                            onCategoryChange={setSelectedCategories}
+                        />
+                        <AdvancedFilters
+                            difficulty={difficulty}
+                            watched={watched}
+                            length={length}
+                            onDifficultyChange={setDifficulty}
+                            onWatchedChange={setWatched}
+                            onLengthChange={setLength}
+                        />
+                    </div>
+                </div>
+            </div>
+
             <VideoLibrary
                 videos={videos}
-                selectedCategory={selectedCategory}
-                onVideoSelect={setSelectedVideo}
+                selectedCategories={selectedCategories}
+                searchQuery={searchQuery}
+                difficulty={difficulty}
+                watched={watched}
+                length={length}
+                onVideoSelect={handleVideoSelect}
             />
         </div>
     )

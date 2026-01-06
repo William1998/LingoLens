@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Book, FileText } from 'lucide-react'
+import { Book, FileText, Star } from 'lucide-react'
 import { loadVocabularyForVideo } from '@/lib/vocabulary-loader'
 import { loadTranscript } from '@/lib/transcript-loader'
 import { TranscriptTab } from './transcript-tab'
@@ -10,16 +10,25 @@ import { useI18n } from '@/contexts/i18n-context'
 
 // Import the existing VocabularyPanel content as VocabularyTab
 import { VocabularyPanelContent } from './vocabulary-panel'
+import { FavoritesPanel } from './favorites-panel'
 
 interface ContentPanelProps {
     videoFile?: string
+    videoTitle?: string
     currentTime?: number
     onSentenceClick?: (sentenceIndex: number) => void
+    onPlayVideo: (videoId: string) => void
 }
 
-type TabType = 'transcript' | 'vocabulary'
+type TabType = 'transcript' | 'vocabulary' | 'favorites'
 
-export function ContentPanel({ videoFile, currentTime, onSentenceClick }: ContentPanelProps) {
+export function ContentPanel({
+    videoFile,
+    videoTitle = '',
+    currentTime,
+    onSentenceClick,
+    onPlayVideo
+}: ContentPanelProps) {
     const { t } = useI18n()
     const [activeTab, setActiveTab] = useState<TabType>('transcript')
     const [vocabulary, setVocabulary] = useState<VocabularyWord[]>([])
@@ -76,12 +85,19 @@ export function ContentPanel({ videoFile, currentTime, onSentenceClick }: Conten
         }, 100)
     }
 
-    if (!videoFile) {
+    if (!videoFile && activeTab !== 'favorites') {
         return (
             <div className="flex flex-col h-full items-center justify-center text-center p-8">
-                <div className="text-muted-foreground">
+                <div className="text-muted-foreground mb-4">
                     Select a video to view content
                 </div>
+                <button
+                    onClick={() => setActiveTab('favorites')}
+                    className="flex items-center gap-2 px-4 py-2 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                >
+                    <Star className="h-4 w-4" />
+                    View Favorites
+                </button>
             </div>
         )
     }
@@ -93,7 +109,7 @@ export function ContentPanel({ videoFile, currentTime, onSentenceClick }: Conten
                 <button
                     onClick={() => setActiveTab('transcript')}
                     className={`
-                        flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors
+                        flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap
                         border-b-2 -mb-px
                         ${activeTab === 'transcript'
                             ? 'border-primary text-primary'
@@ -113,7 +129,7 @@ export function ContentPanel({ videoFile, currentTime, onSentenceClick }: Conten
                 <button
                     onClick={() => setActiveTab('vocabulary')}
                     className={`
-                        flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors
+                        flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap
                         border-b-2 -mb-px
                         ${activeTab === 'vocabulary'
                             ? 'border-primary text-primary'
@@ -128,6 +144,21 @@ export function ContentPanel({ videoFile, currentTime, onSentenceClick }: Conten
                             {vocabulary.length}
                         </span>
                     )}
+                </button>
+
+                <button
+                    onClick={() => setActiveTab('favorites')}
+                    className={`
+                        flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap
+                        border-b-2 -mb-px
+                        ${activeTab === 'favorites'
+                            ? 'border-primary text-primary'
+                            : 'border-transparent text-muted-foreground hover:text-foreground'
+                        }
+                    `}
+                >
+                    <Star className="h-4 w-4" />
+                    {t('tabs.favorites')}
                 </button>
             </div>
 
@@ -147,13 +178,23 @@ export function ContentPanel({ videoFile, currentTime, onSentenceClick }: Conten
                                 onTimestampClick={handleTimestampClick}
                                 onVocabularyWordClick={handleVocabularyWordClick}
                                 onSentenceClick={onSentenceClick}
+                                videoId={videoFile || ''}
+                                videoTitle={videoTitle}
                             />
                         )}
 
                         {activeTab === 'vocabulary' && (
                             <VocabularyPanelContent
                                 vocabulary={vocabulary}
-                                videoFile={videoFile}
+                                videoFile={videoFile || ''}
+                                videoTitle={videoTitle}
+                            />
+                        )}
+
+                        {activeTab === 'favorites' && (
+                            <FavoritesPanel
+                                onPlayVideo={onPlayVideo}
+                                onSeekToTimestamp={handleTimestampClick}
                             />
                         )}
                     </>

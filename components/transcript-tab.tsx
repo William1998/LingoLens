@@ -15,6 +15,8 @@ interface TranscriptTabProps {
     onTimestampClick: (timeInSeconds: number) => void
     onVocabularyWordClick: (word: string) => void
     onSentenceClick?: (sentenceIndex: number) => void
+    videoId: string
+    videoTitle: string
 }
 
 function TranscriptTabComponent({
@@ -23,7 +25,9 @@ function TranscriptTabComponent({
     currentTime = 0,
     onTimestampClick,
     onVocabularyWordClick,
-    onSentenceClick
+    onSentenceClick,
+    videoId,
+    videoTitle
 }: TranscriptTabProps) {
     const { t } = useI18n()
     const { toggleFavorite, isFavorite } = useFavorites()
@@ -185,7 +189,9 @@ function TranscriptTabComponent({
                                     toggleFavorite('sentence', sentenceId, {
                                         text: entry.english,
                                         translation: entry.chinese,
-                                        timestamp: entry.timestamp
+                                        timestamp: entry.timestamp,
+                                        videoId: videoId,
+                                        videoTitle: videoTitle
                                     })
                                 }}
                                 className={`
@@ -234,15 +240,17 @@ function TranscriptTabComponent({
                                     e.stopPropagation()
                                     toggleFavorite('word', longPressWord.word, {
                                         definition: longPressWord.definition,
-                                        phonetic: longPressWord.phonetic
+                                        phonetic: longPressWord.phonetic,
+                                        videoId: videoId,
+                                        videoTitle: videoTitle
                                     })
                                 }}
                                 className="p-1 -mr-1 rounded-full hover:bg-muted transition-colors"
                             >
                                 <Star
                                     className={`h-4 w-4 ${isFavorite('word', longPressWord.word)
-                                            ? 'fill-yellow-400 text-yellow-400'
-                                            : 'text-muted-foreground'
+                                        ? 'fill-yellow-400 text-yellow-400'
+                                        : 'text-muted-foreground'
                                         }`}
                                 />
                             </button>
