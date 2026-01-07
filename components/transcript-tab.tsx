@@ -189,7 +189,7 @@ function TranscriptTabComponent({
                                     toggleFavorite('sentence', sentenceId, {
                                         text: entry.english,
                                         translation: entry.chinese,
-                                        timestamp: entry.timestamp,
+                                        timestamp: entry.timeInSeconds, // Use numeric value for seeking
                                         videoId: videoId,
                                         videoTitle: videoTitle
                                     })

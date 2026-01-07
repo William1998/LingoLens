@@ -22,6 +22,7 @@ interface EnhancedVideoPlayerProps {
     isVideoLoop: boolean
     isSentenceLoop: boolean
     onRepeatModeChange: (mode: RepeatMode) => void
+    startTime?: number // Optional start time in seconds from URL query param
 }
 
 const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.5]
@@ -36,7 +37,8 @@ export function EnhancedVideoPlayer({
     currentSentenceIndex,
     isVideoLoop,
     isSentenceLoop,
-    onRepeatModeChange
+    onRepeatModeChange,
+    startTime = 0
 }: EnhancedVideoPlayerProps) {
     const videoRef = useRef<HTMLVideoElement>(null)
     const [isPlaying, setIsPlaying] = useState(false)
@@ -194,6 +196,27 @@ export function EnhancedVideoPlayer({
             window.removeEventListener('seekToTime', handleSeekToTime as EventListener)
         }
     }, [])
+
+    // Handle startTime from URL parameter  
+    useEffect(() => {
+        const video = videoRef.current
+        if (!video || startTime <= 0) return
+
+        const handleLoadedData = () => {
+            video.currentTime = startTime
+        }
+
+        // If already loaded, seek immediately
+        if (video.readyState >= 2) {
+            video.currentTime = startTime
+        } else {
+            video.addEventListener('loadeddata', handleLoadedData)
+        }
+
+        return () => {
+            video.removeEventListener('loadeddata', handleLoadedData)
+        }
+    }, [startTime])
 
     // Video event handlers
     useEffect(() => {

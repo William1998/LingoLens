@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useEffect, useState } from "react"
+import Link from "next/link"
 import { Clock } from "lucide-react"
 import { VideoCard } from "./video-card"
 import type { VideoMetadata, Category } from "@/types/video"
@@ -13,7 +14,7 @@ interface VideoLibraryProps {
     difficulty: DifficultyFilter
     watched: WatchedFilter
     length: LengthFilter
-    onVideoSelect: (video: VideoMetadata) => void
+    onVideoSelect?: (video: VideoMetadata) => void // Optional for backward compatibility
 }
 
 export function VideoLibrary({
@@ -93,11 +94,25 @@ export function VideoLibrary({
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                     {filteredVideos.map((video) => (
-                        <VideoCard
-                            key={video.videoFile}
-                            video={video}
-                            onClick={() => onVideoSelect(video)}
-                        />
+                        <Link
+                            key={video.id}
+                            href={`/video/${video.id}`}
+                            onClick={(e) => {
+                                // Mark as watched in localStorage
+                                const watchedVideos = JSON.parse(localStorage.getItem('lingoLens_watchedVideos') || '[]')
+                                if (!watchedVideos.includes(video.id)) {
+                                    watchedVideos.push(video.id)
+                                    localStorage.setItem('lingoLens_watchedVideos', JSON.stringify(watchedVideos))
+                                }
+                                // Call optional callback for backward compatibility
+                                onVideoSelect?.(video)
+                            }}
+                        >
+                            <VideoCard
+                                video={video}
+                                onClick={undefined}
+                            />
+                        </Link>
                     ))}
                 </div>
             )}

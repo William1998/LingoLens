@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
+import { useRouter } from "next/navigation"
 import { ArrowLeft, Star } from "lucide-react"
 import { Header } from "@/components/header"
 import { CategoryDropdown } from "@/components/category-dropdown"
@@ -10,14 +11,17 @@ import { VideoLibrary } from "@/components/video-library"
 import { EnhancedVideoPlayer } from "@/components/enhanced-video-player"
 import { ContentPanel } from "@/components/content-panel"
 import { FavoritesPanel } from "@/components/favorites-panel"
+import { LevelUpModal } from "@/components/level-up-modal"
 import { getAllVideos } from "@/data/videos"
 import { parseSubtitles } from "@/lib/subtitle-parser"
 import type { Category, VideoMetadata, SubtitleEntry } from "@/types/video"
 import { useI18n } from "@/contexts/i18n-context"
 import { useRepeatMode } from "@/hooks/use-repeat-mode"
 import { useFavorites } from "@/hooks/use-favorites"
+import { useUserProgress } from "@/hooks/use-user-progress"
 
 export default function Home() {
+    const router = useRouter()
     const { t, locale } = useI18n()
     const [selectedCategories, setSelectedCategories] = useState<(Category | 'all')[]>(['all'])
     const [searchQuery, setSearchQuery] = useState('')
@@ -28,32 +32,25 @@ export default function Home() {
     const [subtitles, setSubtitles] = useState<SubtitleEntry[]>([])
     const [isLoadingSubtitles, setIsLoadingSubtitles] = useState(false)
     const [currentVideoTime, setCurrentVideoTime] = useState(0)
+    const [levelUpInfo, setLevelUpInfo] = useState<{ newLevel: number, oldLevel: number } | null>(null)
 
     const videos = getAllVideos()
+    const { addWatchTime, completeVideo } = useUserProgress()
 
-    // Simple video tracking: mark as watched when opened
+    //  Watch time tracking
+    const lastTimeUpdate = useRef<number>(0)
+
+    // Handle video selection and mark as watched
     const handleVideoSelect = (video: VideoMetadata) => {
-        // Mark video as watched
-        const watched = JSON.parse(localStorage.getItem('lingoLens_watchedVideos') || '[]')
-        if (!watched.includes(video.id)) {
-            watched.push(video.id)
-            localStorage.setItem('lingoLens_watchedVideos', JSON.stringify(watched))
+        // Mark video as watched in localStorage for filter
+        const watchedVideos = JSON.parse(localStorage.getItem('lingoLens_watchedVideos') || '[]')
+        if (!watchedVideos.includes(video.id)) {
+            watchedVideos.push(video.id)
+            localStorage.setItem('lingoLens_watchedVideos', JSON.stringify(watchedVideos))
         }
 
-        // Update daily minutes (simple estimate: 5 minutes per video opened)
-        const today = new Date().toDateString()
-        const stored = localStorage.getItem('lingoLens_dailyMinutes')
-        let dailyData = stored ? JSON.parse(stored) : { date: today, minutes: 0 }
-
-        if (dailyData.date !== today) {
-            dailyData = { date: today, minutes: 0 }
-        }
-
-        dailyData.minutes += 5 // Add 5 minutes per video
-        localStorage.setItem('lingoLens_dailyMinutes', JSON.stringify(dailyData))
-
-        // Trigger header refresh by dispatching custom event
-        window.dispatchEvent(new Event('storage'))
+        // Reset watch tracking
+        lastTimeUpdate.current = 0
 
         setSelectedVideo(video)
     }
@@ -101,6 +98,46 @@ export default function Home() {
     const handleSentenceClick = (sentenceIndex: number) => {
         setCurrentSentenceIndex(sentenceIndex)
         setRepeatMode('sentence')
+    }
+
+    // Handle video time updates - track actual watch time
+    const handleTimeUpdate = (time: number) => {
+        setCurrentVideoTime(time)
+
+        // Track actual watch time when video is playing
+        if (lastTimeUpdate.current > 0) {
+            const timeDiff = time - lastTimeUpdate.current
+            // Only count if diff is reasonable (between 0.1 and 2 seconds)
+            // This filters out seeks and prevents cheating
+            if (timeDiff > 0.1 && timeDiff < 2) {
+                const minutesWatched = timeDiff / 60
+                const result = addWatchTime(minutesWatched)
+
+                // Show level-up modal if leveled up
+                if (result && result.leveledUp) {
+                    setLevelUpInfo({
+                        newLevel: result.newLevel,
+                        oldLevel: result.oldLevel
+                    })
+                }
+            }
+        }
+
+        lastTimeUpdate.current = time
+
+        // Mark video as complete if >90% watched
+        if (selectedVideo && time > 0) {
+            const videoDuration = selectedVideo.duration * 60 // Convert to seconds
+            if (time / videoDuration > 0.9) {
+                const result = completeVideo(selectedVideo.videoFile)
+                if (result && result.leveledUp) {
+                    setLevelUpInfo({
+                        newLevel: result.newLevel,
+                        oldLevel: result.oldLevel
+                    })
+                }
+            }
+        }
     }
 
     // Video player view
@@ -159,7 +196,7 @@ export default function Home() {
                                 videoUrl={`/videos/${selectedVideo.videoFile}`}
                                 title={selectedVideo.title}
                                 subtitles={subtitles}
-                                onTimeUpdate={setCurrentVideoTime}
+                                onTimeUpdate={handleTimeUpdate}
                                 videoId={selectedVideo.videoFile}
                                 repeatMode={repeatMode}
                                 currentSentenceIndex={currentSentenceIndex}
@@ -187,6 +224,15 @@ export default function Home() {
                         </div>
                     </div>
                 </div>
+
+                {/* Level Up Modal */}
+                {levelUpInfo && (
+                    <LevelUpModal
+                        newLevel={levelUpInfo.newLevel}
+                        oldLevel={levelUpInfo.oldLevel}
+                        onClose={() => setLevelUpInfo(null)}
+                    />
+                )}
             </div>
         )
     }
@@ -198,13 +244,8 @@ export default function Home() {
                 showSearch
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
-                onFavoritesClick={() => setSelectedVideo({
-                    videoFile: '',
-                    title: '',
-                    subtitleFile: '',
-                    category: 'business',
-                    duration: 0
-                } as any)}
+                onHomeClick={() => router.push('/')}
+                onFavoritesClick={() => router.push('/favorites')}
             />
 
             {/* Breadcrumb and Filter Row */}

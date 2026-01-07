@@ -15,6 +15,7 @@ import { FavoritesPanel } from './favorites-panel'
 interface ContentPanelProps {
     videoFile?: string
     videoTitle?: string
+    videoId?: string // Route slug like 'business-001', not file path
     currentTime?: number
     onSentenceClick?: (sentenceIndex: number) => void
     onPlayVideo: (videoId: string) => void
@@ -25,6 +26,7 @@ type TabType = 'transcript' | 'vocabulary' | 'favorites'
 export function ContentPanel({
     videoFile,
     videoTitle = '',
+    videoId,
     currentTime,
     onSentenceClick,
     onPlayVideo
@@ -83,23 +85,6 @@ export function ContentPanel({
                 element.scrollIntoView({ behavior: 'smooth', block: 'center' })
             }
         }, 100)
-    }
-
-    if (!videoFile && activeTab !== 'favorites') {
-        return (
-            <div className="flex flex-col h-full items-center justify-center text-center p-8">
-                <div className="text-muted-foreground mb-4">
-                    Select a video to view content
-                </div>
-                <button
-                    onClick={() => setActiveTab('favorites')}
-                    className="flex items-center gap-2 px-4 py-2 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
-                >
-                    <Star className="h-4 w-4" />
-                    View Favorites
-                </button>
-            </div>
-        )
     }
 
     return (
@@ -178,7 +163,7 @@ export function ContentPanel({
                                 onTimestampClick={handleTimestampClick}
                                 onVocabularyWordClick={handleVocabularyWordClick}
                                 onSentenceClick={onSentenceClick}
-                                videoId={videoFile || ''}
+                                videoId={videoId || ''}
                                 videoTitle={videoTitle}
                             />
                         )}
@@ -195,6 +180,8 @@ export function ContentPanel({
                             <FavoritesPanel
                                 onPlayVideo={onPlayVideo}
                                 onSeekToTimestamp={handleTimestampClick}
+                                currentVideoId={videoId}
+                                currentVideoFile={videoFile}
                             />
                         )}
                     </>

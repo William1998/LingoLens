@@ -185,6 +185,21 @@
   .animate-fade-out {
     animation: fade-out 0.8s ease-out forwards;
   }
+
+  /* Shimmer effect for XP bar */
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  .animate-shimmer {
+    animation: shimmer 2s ease-in-out infinite;
+  }
 }
 
 /* ==================================

@@ -7,7 +7,7 @@ import { useI18n } from "@/contexts/i18n-context"
 
 interface VideoCardProps {
     video: VideoMetadata
-    onClick: () => void
+    onClick?: () => void // Optional to support Link wrapper
 }
 
 export function VideoCard({ video, onClick }: VideoCardProps) {
@@ -27,9 +27,9 @@ export function VideoCard({ video, onClick }: VideoCardProps) {
     }
 
     return (
-        <button
+        <div
             onClick={onClick}
-            className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-background transition-all hover:border-primary/50 hover:shadow-lg text-left"
+            className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-background transition-all hover:border-primary/50 hover:shadow-lg cursor-pointer"
         >
             {/* Thumbnail */}
             <div
@@ -89,6 +89,6 @@ export function VideoCard({ video, onClick }: VideoCardProps) {
                     </span>
                 </div>
             </div>
-        </button>
+        </div>
     )
 }

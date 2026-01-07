@@ -10,9 +10,11 @@ import { formatTimestamp } from "@/lib/subtitle-parser"
 interface FavoritesPanelProps {
     onPlayVideo: (videoId: string) => void
     onSeekToTimestamp: (time: number) => void
+    currentVideoId?: string
+    currentVideoFile?: string
 }
 
-export function FavoritesPanel({ onPlayVideo, onSeekToTimestamp }: FavoritesPanelProps) {
+export function FavoritesPanel({ onPlayVideo, onSeekToTimestamp, currentVideoId, currentVideoFile }: FavoritesPanelProps) {
     const { t } = useI18n()
     const { favorites, toggleFavorite } = useFavorites()
     const [activeTab, setActiveTab] = useState<'videos' | 'sentences' | 'words'>('videos')
@@ -118,24 +120,36 @@ export function FavoritesPanel({ onPlayVideo, onSeekToTimestamp }: FavoritesPane
             <div className="flex items-center justify-between mt-3">
                 <button
                     onClick={() => {
-                        // If we have video info, ideally we'd switch video too, 
-                        // but strictly this just emits the seek event or calls the prop.
-                        // For now we assume we are in the context of the same video or just seek.
-                        // Implementing 'switch video and seek' would require more complex state lifting.
-                        // We will rely on onPlayVideo if ID differs, else seek.
-                        if (item.metadata?.videoId) {
-                            onPlayVideo(item.metadata.videoId)
-                            // Small delay to allow video load - this is a naive implementation 
-                            // proper way is to have page.tsx handle 'load and seek'
-                            setTimeout(() => onSeekToTimestamp(item.metadata.timestamp), 500)
+                        const timestamp = item.metadata?.timestamp
+
+                        // Validate timestamp is a valid finite number
+                        if (typeof timestamp === 'number' && isFinite(timestamp)) {
+                            // Check if we need to switch videos
+                            // We match against both ID (new style) and File Path (old style favorites)
+                            const targetId = item.metadata?.videoId
+                            const isSameVideo = targetId === currentVideoId || targetId === currentVideoFile
+
+                            if (targetId && !isSameVideo) {
+                                // If targetId looks like a file path, clean it up for navigation
+                                const cleanId = targetId.includes('/') ? targetId.split('/').pop()?.replace(/\.[^/.]+$/, '') || targetId : targetId
+                                onPlayVideo(cleanId)
+
+                                // Delay to allow video to load before seeking
+                                setTimeout(() => onSeekToTimestamp(timestamp), 500)
+                            } else {
+                                onSeekToTimestamp(timestamp)
+                            }
                         } else {
-                            onSeekToTimestamp(item.metadata?.timestamp || 0)
+                            toast({
+                                title: "Error",
+                                description: "Invalid timestamp for this sentence"
+                            })
                         }
                     }}
                     className="flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
                 >
                     <Clock className="h-3 w-3" />
-                    Jump to {item.metadata?.timestamp}
+                    Jump to {formatTimestamp(item.metadata?.timestamp || 0)}
                 </button>
 
                 <button
