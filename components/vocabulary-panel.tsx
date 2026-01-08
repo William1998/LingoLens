@@ -74,6 +74,7 @@ function VocabularyCard({ word, videoFile, videoTitle }: VocabularyCardProps) {
         toggleFavorite('word', word.word, {
             definition: word.definition,
             phonetic: word.phonetic,
+            cefrLevel: word.cefrLevel,
             videoId: videoFile,
             videoTitle: videoTitle
         })

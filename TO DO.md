@@ -23,5 +23,9 @@ some visual candies for level ups?
 where's the breadcrumb navigation - double check the design
 
 favourties should also have filters (in the central level)
+
+title (too many 00x)
+
+
 descriptions should also switch to chinese, if I switch app language
 I see the problem, your successful testing is based on the workflow of navigating to business 001 video - click into favorites timestamps, yep that works. The problem is that if I click favourites from the main page (top right button), and then click into a saved timestamp, that's where it fails. Also I think we need to rethink our favourites feature a bit. Inside a given video, the favourties must only be belong ti that specific video (video-level favourites). But if I go into the favourties from the top right button of the main page, that's a centrialised, user-level favourities which contains favourites from ALL videos.

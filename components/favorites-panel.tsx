@@ -16,7 +16,7 @@ interface FavoritesPanelProps {
 
 export function FavoritesPanel({ onPlayVideo, onSeekToTimestamp, currentVideoId, currentVideoFile }: FavoritesPanelProps) {
     const { t } = useI18n()
-    const { favorites, toggleFavorite } = useFavorites()
+    const { favorites, toggleFavorite, updateFavoriteMetadata } = useFavorites()
     const [activeTab, setActiveTab] = useState<'videos' | 'sentences' | 'words'>('videos')
     const [searchQuery, setSearchQuery] = useState('')
     const [sourceVideoFilter, setSourceVideoFilter] = useState<string>('all')
@@ -130,12 +130,15 @@ export function FavoritesPanel({ onPlayVideo, onSeekToTimestamp, currentVideoId,
                             const isSameVideo = targetId === currentVideoId || targetId === currentVideoFile
 
                             if (targetId && !isSameVideo) {
-                                // If targetId looks like a file path, clean it up for navigation
-                                const cleanId = targetId.includes('/') ? targetId.split('/').pop()?.replace(/\.[^/.]+$/, '') || targetId : targetId
-                                onPlayVideo(cleanId)
+                                // IMPORTANT: Capture timestamp BEFORE navigating
+                                onSeekToTimestamp(timestamp)
 
-                                // Delay to allow video to load before seeking
-                                setTimeout(() => onSeekToTimestamp(timestamp), 500)
+                                // Small delay to ensure ref is populated before navigation
+                                setTimeout(() => {
+                                    // If targetId looks like a file path, clean it up for navigation
+                                    const cleanId = targetId.includes('/') ? targetId.split('/').pop()?.replace(/\.[^/.]+$/, '') || targetId : targetId
+                                    onPlayVideo(cleanId)
+                                }, 50)
                             } else {
                                 onSeekToTimestamp(timestamp)
                             }
@@ -163,34 +166,101 @@ export function FavoritesPanel({ onPlayVideo, onSeekToTimestamp, currentVideoId,
         </div>
     )
 
-    const WordItem = ({ item }: { item: FavoriteItem }) => (
-        <div className="group rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/50">
-            {item.metadata?.videoTitle && (
-                <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-2 pb-2 border-b border-border/50">
-                    <Play className="h-3 w-3" />
-                    <span className="truncate">{item.metadata.videoTitle}</span>
+    const WordItem = ({ item }: { item: FavoriteItem }) => {
+        // Helper to get color for CEFR level
+        const getLevelColor = (level: string) => {
+            if (level?.startsWith('A')) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+            if (level?.startsWith('B')) return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
+            return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
+        }
+
+        const familiarityLevel = item.metadata?.familiarityLevel
+
+        return (
+            <div className="group rounded-lg border border-border bg-card p-3 transition-colors hover:border-primary/50">
+                {item.metadata?.videoTitle && (
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground mb-2 pb-2 border-b border-border/50">
+                        <Play className="h-3 w-3" />
+                        <span className="truncate">{item.metadata.videoTitle}</span>
+                    </div>
+                )}
+                <div className="flex justify-between items-start">
+                    <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                            <h4 className="font-bold text-lg">{item.id}</h4>
+                            {item.metadata?.cefrLevel && (
+                                <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${getLevelColor(item.metadata.cefrLevel)}`}>
+                                    {item.metadata.cefrLevel}
+                                </span>
+                            )}
+                        </div>
+                        {item.metadata?.phonetic && (
+                            <span className="text-xs text-muted-foreground block mb-2">{item.metadata.phonetic}</span>
+                        )}
+                    </div>
+                    <button
+                        onClick={() => toggleFavorite('word', item.id)}
+                        className="p-1.5 rounded-full hover:bg-destructive/10 hover:text-destructive transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+                        title="Remove from favorites"
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </button>
                 </div>
-            )}
-            <div className="flex justify-between items-start">
-                <div>
-                    <h4 className="font-bold text-lg">{item.id}</h4>
-                    {item.metadata?.phonetic && (
-                        <span className="text-xs text-muted-foreground">{item.metadata.phonetic}</span>
-                    )}
+                {item.metadata?.definition && (
+                    <p className="text-sm mt-2 text-foreground/90">{item.metadata.definition}</p>
+                )}
+
+                {/* Familiarity Rating Buttons */}
+                <div className="flex gap-2 mt-3 pt-3 border-t border-border/50">
+                    <button
+                        onClick={() => {
+                            updateFavoriteMetadata('word', item.id, { familiarityLevel: 'remembered' })
+                            toast({
+                                title: "Marked as Remembered",
+                                description: `"${item.id}" - Great job! Keep it up.`
+                            })
+                        }}
+                        className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-all ${familiarityLevel === 'remembered'
+                            ? 'bg-green-200 text-green-800 ring-2 ring-green-500 dark:bg-green-800 dark:text-green-100 dark:ring-green-400'
+                            : 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300 dark:hover:bg-green-900/50'
+                            }`}
+                    >
+                        记住了
+                    </button>
+                    <button
+                        onClick={() => {
+                            updateFavoriteMetadata('word', item.id, { familiarityLevel: 'unsure' })
+                            toast({
+                                title: "Marked as Unsure",
+                                description: `"${item.id}" - Keep practicing!`
+                            })
+                        }}
+                        className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-all ${familiarityLevel === 'unsure'
+                            ? 'bg-yellow-200 text-yellow-800 ring-2 ring-yellow-500 dark:bg-yellow-800 dark:text-yellow-100 dark:ring-yellow-400'
+                            : 'bg-yellow-100 text-yellow-700 hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300 dark:hover:bg-yellow-900/50'
+                            }`}
+                    >
+                        不确定
+                    </button>
+                    <button
+                        onClick={() => {
+                            updateFavoriteMetadata('word', item.id, { familiarityLevel: 'forgotten' })
+                            toast({
+                                title: "Marked as Forgotten",
+                                description: `"${item.id}" - Review recommended.`
+                            })
+                        }}
+                        className={`flex-1 px-3 py-1.5 text-xs font-medium rounded-md transition-all ${familiarityLevel === 'forgotten'
+                            ? 'bg-red-200 text-red-800 ring-2 ring-red-500 dark:bg-red-800 dark:text-red-100 dark:ring-red-400'
+                            : 'bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-300 dark:hover:bg-red-900/50'
+                            }`}
+                    >
+                        忘记了
+                    </button>
                 </div>
-                <button
-                    onClick={() => toggleFavorite('word', item.id)}
-                    className="p-1.5 rounded-full hover:bg-destructive/10 hover:text-destructive transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-                    title="Remove from favorites"
-                >
-                    <Trash2 className="h-4 w-4" />
-                </button>
             </div>
-            {item.metadata?.definition && (
-                <p className="text-sm mt-2 text-foreground/90">{item.metadata.definition}</p>
-            )}
-        </div>
-    )
+        )
+    }
 
     return (
         <div className="flex h-full flex-col rounded-lg border border-border bg-background">

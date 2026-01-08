@@ -18,13 +18,15 @@ interface VideoPageClientProps {
     videoId: string
     startTime: number
     highlightSentence: number | null
+    referrer?: string
 }
 
 export function VideoPageClient({
     video,
     videoId,
     startTime,
-    highlightSentence
+    highlightSentence,
+    referrer
 }: VideoPageClientProps) {
     const router = useRouter()
     const { addWatchTime, completeVideo } = useUserProgress()
@@ -89,20 +91,6 @@ export function VideoPageClient({
         loadSubtitles()
     }, [video])
 
-    // Check for pending timestamp from global favorites (via sessionStorage)
-    useEffect(() => {
-        const pendingSeek = sessionStorage.getItem('lingolens-pending-seek')
-        if (pendingSeek && video) {
-            const time = parseFloat(pendingSeek)
-            if (!isNaN(time)) {
-                // Trigger seek via custom event (player is listening)
-                window.dispatchEvent(new CustomEvent('seekToTime', { detail: { time } }))
-            }
-            // Clear it so it doesn't trigger again
-            sessionStorage.removeItem('lingolens-pending-seek')
-        }
-    }, [video])
-
     // Handle sentence click - activate sentence loop mode
     const handleSentenceClick = (sentenceIndex: number) => {
         setCurrentSentenceIndex(sentenceIndex)
@@ -158,11 +146,11 @@ export function VideoPageClient({
             {/* Back button */}
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
                 <button
-                    onClick={() => router.push('/')}
+                    onClick={() => router.push(referrer === 'favorites' ? '/favorites' : '/')}
                     className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors min-h-[44px]"
                 >
                     <ArrowLeft className="w-5 h-5" />
-                    <span>Back to Library</span>
+                    <span>{referrer === 'favorites' ? 'Back to Favorites' : 'Back to Library'}</span>
                 </button>
             </div>
 

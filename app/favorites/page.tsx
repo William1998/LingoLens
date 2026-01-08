@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import { Header } from "@/components/header"
@@ -9,6 +10,12 @@ import { getAllVideos } from "@/data/videos"
 export default function FavoritesPage() {
     const router = useRouter()
     const videos = getAllVideos()
+    const pendingTimestampRef = useRef<number | null>(null)
+
+    const handleSeekToTimestamp = (time: number) => {
+        // Capture timestamp in ref for next navigation
+        pendingTimestampRef.current = time
+    }
 
     const handlePlayVideo = (videoId: string) => {
         // Handle legacy favorites with file paths
@@ -29,13 +36,16 @@ export default function FavoritesPage() {
             }
         }
 
-        // Navigate to the video page
-        router.push(`/video/${cleanId}`)
-    }
+        // Build URL with timestamp if available
+        const timestamp = pendingTimestampRef.current
+        const url = timestamp !== null
+            ? `/video/${cleanId}?t=${Math.floor(timestamp)}&from=favorites`
+            : `/video/${cleanId}?from=favorites`
 
-    const handleSeekToTimestamp = (time: number) => {
-        // Store timestamp in sessionStorage to be picked up by video page
-        sessionStorage.setItem('lingolens-pending-seek', time.toString())
+        router.push(url)
+
+        // Clear the ref after navigation
+        pendingTimestampRef.current = null
     }
 
     return (

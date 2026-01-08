@@ -91,9 +91,40 @@ export function useFavorites() {
         return favorites[collectionKey].some(item => item.id === id)
     }, [favorites])
 
+    // Update metadata for an existing favorite
+    const updateFavoriteMetadata = useCallback((type: FavoriteType, id: string, metadata: any) => {
+        setFavorites(prev => {
+            const collectionKey = type === 'video' ? 'videos' : type === 'sentence' ? 'sentences' : 'words'
+            const list = prev[collectionKey]
+
+            const updatedList = list.map(item => {
+                if (item.id === id) {
+                    return {
+                        ...item,
+                        metadata: {
+                            ...item.metadata,
+                            ...metadata
+                        }
+                    }
+                }
+                return item
+            })
+
+            const newState = {
+                ...prev,
+                [collectionKey]: updatedList
+            }
+
+            // Save to localStorage
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(newState))
+            return newState
+        })
+    }, [])
+
     return {
         favorites,
         toggleFavorite,
+        updateFavoriteMetadata,
         isFavorite,
         isLoaded
     }

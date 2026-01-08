@@ -8,6 +8,7 @@ interface VideoPageProps {
     searchParams: Promise<{
         t?: string      // Timestamp in seconds
         sentence?: string // Sentence index
+        from?: string   // Navigation source (favorites, library)
     }>
 }
 
@@ -33,5 +34,6 @@ export default async function VideoPage({ params, searchParams }: VideoPageProps
         videoId={resolvedParams.id}
         startTime={startTime}
         highlightSentence={highlightSentence}
+        referrer={resolvedSearchParams.from}
     />
 }
