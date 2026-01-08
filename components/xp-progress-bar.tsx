@@ -36,8 +36,8 @@ export function XPProgressBar({ xp, className = '' }: XPProgressBarProps) {
 
             {/* XP numbers */}
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>{xp.toLocaleString()} XP</span>
-                <span>{levelInfo.nextLevelXp.toLocaleString()} XP</span>
+                <span>{Math.round(xp).toLocaleString()} XP</span>
+                <span>{Math.round(levelInfo.nextLevelXp).toLocaleString()} XP</span>
             </div>
         </div>
     )

@@ -101,11 +101,94 @@ npm run generate-translations
 ```bash
 npm run sanitize-ttml
 ```
-**Purpose**: Cleans and validates TTML subtitle files.  
+**Purpose**: Cleans and validates TTML subtitle files, fixes `<br />` tag spacing issues.  
 **When to run**: After importing TTML subtitle files.  
-**Output**: Sanitized TTML files.
+**Output**: Sanitized TTML files with proper spacing.
 
-### 8. Check Content
+**With Backup:**
+```bash
+npm run sanitize-ttml -- --backup
+```
+
+**For Specific Videos:**
+```bash
+# Single video (use video ID without .ttml extension)
+npm run sanitize-ttml -- --videos=video-wellness-001
+
+# Multiple videos
+npm run sanitize-ttml -- --videos=video-wellness-001,video-food-001
+
+# All videos in a category
+npm run sanitize-ttml -- --category=wellness
+```
+
+### 8. Clean Auto-Generated Subtitles
+```bash
+npm run clean-auto-subs
+```
+**Purpose**: Fixes common issues in YouTube auto-generated subtitles:
+- Incorrect capitalization (all lowercase → proper case)
+- Missing punctuation
+- Poor spacing around punctuation
+- Capitalizes proper nouns (YouTube, English, BBC, etc.)
+
+**When to run**: After downloading videos with auto-generated captions.  
+**Output**: Cleaned TTML files with proper formatting.
+
+**Usage Examples:**
+```bash
+# Process all auto-generated subtitles
+npm run clean-auto-subs
+
+# Preview changes without saving
+npm run clean-auto-subs -- --dry-run
+
+# Create backups before cleaning
+npm run clean-auto-subs -- --backup
+
+# Clean specific video (use video ID without .ttml)
+npm run clean-auto-subs -- --videos=video-tech-001
+
+# Clean multiple videos
+npm run clean-auto-subs -- --videos=video-tech-001,video-wellness-001
+
+# Clean all videos in a category
+npm run clean-auto-subs -- --category=technology
+```
+
+**Detection**: Script automatically detects auto-generated subtitles (80%+ lowercase text). Properly formatted files are skipped.
+
+**Example Fixes:**
+```
+Before: "hello this is a video about youtube and learning english i hope you enjoy"
+After:  "Hello this is a video about YouTube and learning English. I hope you enjoy."
+```
+
+### 9. Generate Titles
+```bash
+npm run generate-titles
+```
+**Purpose**: Uses AI to generate descriptive video titles from transcripts.  
+**When to run**: After adding new videos or to replace generic titles.  
+**Requirements**: `GEMINI_API_KEY` in `.env.local`  
+**Output**: Updates `data/videos.ts` with AI-generated descriptive titles (max 60 chars).
+
+**Usage:**
+```bash
+# Generate for all videos with transcripts
+npm run generate-titles
+
+# Preview without saving
+npm run generate-titles -- --dry-run
+
+# Generate for specific video
+npm run generate-titles -- --videos=video-biz-001
+
+# Generate for category
+npm run generate-titles -- --category=engineering
+```
+
+### 10. Check Content
 ```bash
 npm run check-content
 ```
@@ -571,9 +654,12 @@ Videos are **large binary files** that will bloat your repository. Instead:
 | `npm run build` | Production build | ❌ |
 | `npm run discover-videos` | Scan video directory | ❌ |
 | `npm run generate-thumbnails` | Create thumbnails | ❌ (needs ffmpeg) |
-| `npm run extract-vocab` | Extract vocabulary | ✅ OpenAI |
-| `npm run generate-translations` | Generate translations | ✅ OpenAI |
-| `npm run generate-descriptions` | Auto-generate descriptions | ✅ OpenAI |
+| `npm run sanitize-ttml` | Fix br tag spacing | ❌ |
+| `npm run clean-auto-subs` | Clean auto-captions | ❌ |
+| `npm run generate-titles` | AI-generated titles | ✅ Gemini |
+| `npm run extract-vocab` | Extract vocabulary | ✅ Gemini |
+| `npm run generate-translations` | Generate translations | ✅ Gemini |
+| `npm run generate-descriptions` | Auto-generate descriptions | ✅ Gemini |
 | `npm run analyze-difficulty` | Determine difficulty | ✅ Gemini |
 | `npm run check-content` | Validate content | ❌ |
 

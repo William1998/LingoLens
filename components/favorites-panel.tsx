@@ -6,6 +6,8 @@ import { useFavorites, FavoriteItem } from "@/hooks/use-favorites"
 import { useI18n } from "@/contexts/i18n-context"
 import { toast } from "@/hooks/use-toast"
 import { formatTimestamp } from "@/lib/subtitle-parser"
+import { FlashcardViewer } from "./flashcard-viewer"
+import { Brain } from "lucide-react"
 
 interface FavoritesPanelProps {
     onPlayVideo: (videoId: string) => void
@@ -20,6 +22,7 @@ export function FavoritesPanel({ onPlayVideo, onSeekToTimestamp, currentVideoId,
     const [activeTab, setActiveTab] = useState<'videos' | 'sentences' | 'words'>('videos')
     const [searchQuery, setSearchQuery] = useState('')
     const [sourceVideoFilter, setSourceVideoFilter] = useState<string>('all')
+    const [showFlashcards, setShowFlashcards] = useState(false)
 
     // Get unique source videos from favorites
     const sourceVideos = useMemo(() => {
@@ -58,6 +61,10 @@ export function FavoritesPanel({ onPlayVideo, onSeekToTimestamp, currentVideoId,
         favorites.videos.length > 0 ||
         favorites.sentences.length > 0 ||
         favorites.words.length > 0
+
+    if (showFlashcards) {
+        return <FlashcardViewer cards={favorites.words} onClose={() => setShowFlashcards(false)} />
+    }
 
     if (!hasFavorites) {
         return (
@@ -265,7 +272,18 @@ export function FavoritesPanel({ onPlayVideo, onSeekToTimestamp, currentVideoId,
     return (
         <div className="flex h-full flex-col rounded-lg border border-border bg-background">
             <div className="border-b border-border px-4 py-3">
-                <h2 className="font-serif text-xl font-semibold mb-3">{t("favorites.title")}</h2>
+                <div className="flex items-center justify-between mb-3">
+                    <h2 className="font-serif text-xl font-semibold">{t("favorites.title")}</h2>
+                    {favorites.words.length > 0 && (
+                        <button
+                            onClick={() => setShowFlashcards(true)}
+                            className="flex items-center gap-1.5 text-xs font-semibold bg-primary text-primary-foreground px-3 py-1.5 rounded-full hover:bg-primary/90 transition-all shadow-sm active:scale-95"
+                        >
+                            <Brain className="w-3.5 h-3.5" />
+                            Study Mode
+                        </button>
+                    )}
+                </div>
 
                 <div className="flex space-x-1 rounded-lg bg-muted p-1">
                     {(['videos', 'sentences', 'words'] as const).map((tab) => (

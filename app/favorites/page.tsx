@@ -18,21 +18,34 @@ export default function FavoritesPage() {
     }
 
     const handlePlayVideo = (videoId: string) => {
-        // Handle legacy favorites with file paths
+        // Handle different formats:
+        // 1. Already clean ID: "business-001", "video-engineering-006"
+        // 2. File path: "business/video-biz-001.mp4"
+        // 3. File path: "engineering/video-engineering-006.mp4"
+
         let cleanId = videoId
 
+        // If it contains a slash, it's a file path that needs cleaning
         if (videoId.includes('/')) {
-            // Extract folder and number from path like "business/video-biz-001.mp4"
+            // Extract the filename without extension
             const parts = videoId.split('/')
-            const folder = parts[0]
-            const file = parts.pop() || ''
-            const match = file.match(/(\d+)/)
+            const filename = parts[parts.length - 1].replace(/\.[^/.]+$/, '') // Remove extension
 
-            if (folder && match) {
-                cleanId = `${folder}-${match[0]}`
+            // Check if filename already starts with "video-"
+            if (filename.startsWith('video-')) {
+                // Use filename as-is (e.g., "video-engineering-006")
+                cleanId = filename
             } else {
-                // Fallback: just remove extension
-                cleanId = file.replace(/\.[^/.]+$/, '')
+                // Legacy format: extract number and combine with folder
+                // e.g., "video-biz-001" from folder "business" → "business-001"
+                const folder = parts[0]
+                const numberMatch = filename.match(/(\d+)/)
+
+                if (numberMatch) {
+                    cleanId = `${folder}-${numberMatch[0]}`
+                } else {
+                    cleanId = filename
+                }
             }
         }
 
