@@ -17,6 +17,14 @@
         "vocabulary": "Vocabulary",
         "favorites": "Favorites"
     },
+    "repeatMode": {
+        "singlePlay": "Single Play",
+        "playOnce": "Play once",
+        "videoLoop": "Video Loop",
+        "repeatVideo": "Repeat video",
+        "sentenceLoop": "Sentence Loop",
+        "repeatSentence": "Repeat sentence"
+    },
     "favorites": {
         "title": "Favorites",
         "viewFavorites": "View Favorites",
@@ -108,9 +116,25 @@
         "saveAndClose": "Save & Close"
     },
     "videoLibrary": {
+        "library": "Library",
         "noVideos": "No videos in this category",
         "allCategories": "All Categories",
         "filters": "Filters",
+        "difficulty": "Difficulty",
+        "allLevels": "All Levels",
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced",
+        "status": "Status",
+        "all": "All",
+        "watched": "Watched",
+        "new": "New",
+        "length": "Length",
+        "allLengths": "All Lengths",
+        "lessThan10": "< 10 mins",
+        "10to20": "10-20 mins",
+        "20to30": "20-30 mins",
+        "moreThan30": "> 30 mins",
         "categories": {
             "all": "All",
             "technology": "Technology",
@@ -127,5 +151,47 @@
     "toast": {
         "jumpingTo": "Jumping to timestamp",
         "jumpingToTime": "Jumping to {{time}}..."
+    },
+    "progress": {
+        "title": "Your Progress",
+        "stats": "Stats",
+        "calendar": "Calendar",
+        "level": "Level",
+        "todayProgress": "Today's Progress",
+        "watchTime": "Watch Time",
+        "goalMet": "Goal Met! 🎉",
+        "change": "Change",
+        "videosCompleted": "Videos Completed",
+        "todayXPEarned": "Today's XP Earned",
+        "watchTimeXP": "Watch time",
+        "videoCompletions": "Video completions",
+        "totalWatchTime": "Total Watch Time",
+        "currentStreak": "Current Streak",
+        "best": "Best",
+        "nextLevel": "Next Level",
+        "xpToGo": "XP to go!",
+        "maxLevel": "You're at max level! 🎉",
+        "keepWatching": "Keep watching! You're making great progress 🚀",
+        "viewAllLevels": "View All Levels",
+        "days": "days",
+        "min": "min",
+        "hours": "hours"
+    },
+    "calendar": {
+        "title": "Learning Progress",
+        "subtitle": "Track your daily watch time and maintain your streak",
+        "currentStreak": "Current Streak",
+        "bestStreak": "Best Streak",
+        "days": "days",
+        "minutesWatched": "Minutes watched:",
+        "weekdays": {
+            "sun": "Sun",
+            "mon": "Mon",
+            "tue": "Tue",
+            "wed": "Wed",
+            "thu": "Thu",
+            "fri": "Fri",
+            "sat": "Sat"
+        }
     }
 }

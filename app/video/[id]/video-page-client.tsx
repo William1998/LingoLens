@@ -12,6 +12,7 @@ import type { SubtitleEntry, VideoMetadata } from "@/types/video"
 import { useRepeatMode } from "@/hooks/use-repeat-mode"
 import { useFavorites } from "@/hooks/use-favorites"
 import { useUserProgress } from "@/hooks/use-user-progress"
+import { useI18n } from "@/contexts/i18n-context"
 
 interface VideoPageClientProps {
     video: VideoMetadata | undefined
@@ -29,6 +30,7 @@ export function VideoPageClient({
     referrer
 }: VideoPageClientProps) {
     const router = useRouter()
+    const { locale, t } = useI18n()
     const { addWatchTime, completeVideo } = useUserProgress()
 
     const [subtitles, setSubtitles] = useState<SubtitleEntry[]>([])
@@ -150,7 +152,7 @@ export function VideoPageClient({
                     className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors min-h-[44px]"
                 >
                     <ArrowLeft className="w-5 h-5" />
-                    <span>{referrer === 'favorites' ? 'Back to Favorites' : 'Back to Library'}</span>
+                    <span>{referrer === 'favorites' ? t('navigation.backToFavorites') : t('navigation.backToLibrary')}</span>
                 </button>
             </div>
 
@@ -173,9 +175,13 @@ export function VideoPageClient({
                     ">
                         {/* Video Title & Favorite */}
                         <div className="flex items-center justify-between w-full mb-2">
-                            <h1 className="text-xl font-bold line-clamp-2">{video.title}</h1>
+                            <h1 className="text-xl font-bold line-clamp-2">
+                                {locale === 'zh' && video.title_zh ? video.title_zh : video.title}
+                            </h1>
                             <button
-                                onClick={() => toggleFavorite('video', video.videoFile, { title: video.title })}
+                                onClick={() => toggleFavorite('video', video.videoFile, {
+                                    title: locale === 'zh' && video.title_zh ? video.title_zh : video.title
+                                })}
                                 className="p-2 rounded-full hover:bg-muted transition-colors"
                                 title={isFavorite('video', video.videoFile) ? "Remove from favorites" : "Add to favorites"}
                             >
@@ -189,7 +195,7 @@ export function VideoPageClient({
                         </div>
                         <EnhancedVideoPlayer
                             videoUrl={`/videos/${video.videoFile}`}
-                            title={video.title}
+                            title={locale === 'zh' && video.title_zh ? video.title_zh : video.title}
                             subtitles={subtitles}
                             onTimeUpdate={handleTimeUpdate}
                             videoId={video.videoFile}
@@ -209,7 +215,7 @@ export function VideoPageClient({
                     ">
                         <ContentPanel
                             videoFile={video.videoFile}
-                            videoTitle={video.title}
+                            videoTitle={locale === 'zh' && video.title_zh ? video.title_zh : video.title}
                             videoId={videoId}
                             currentTime={currentVideoTime}
                             onSentenceClick={handleSentenceClick}

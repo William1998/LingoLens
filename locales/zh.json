@@ -17,6 +17,14 @@
         "vocabulary": "词汇表",
         "favorites": "收藏夹"
     },
+    "repeatMode": {
+        "singlePlay": "单次播放",
+        "playOnce": "播放一次",
+        "videoLoop": "视频循环",
+        "repeatVideo": "重复播放视频",
+        "sentenceLoop": "句子循环",
+        "repeatSentence": "重复播放句子"
+    },
     "favorites": {
         "title": "收藏夹",
         "viewFavorites": "查看收藏",
@@ -107,9 +115,25 @@
         "saveAndClose": "保存并关闭"
     },
     "videoLibrary": {
+        "library": "视频库",
         "noVideos": "此分类暂无视频",
         "allCategories": "所有分类",
         "filters": "筛选",
+        "difficulty": "难度",
+        "allLevels": "所有等级",
+        "beginner": "初级",
+        "intermediate": "中级",
+        "advanced": "高级",
+        "status": "状态",
+        "all": "全部",
+        "watched": "已看",
+        "new": "新视频",
+        "length": "时长",
+        "allLengths": "所有时长",
+        "lessThan10": "< 10 分钟",
+        "10to20": "10-20 分钟",
+        "20to30": "20-30 分钟",
+        "moreThan30": "> 30 分钟",
         "categories": {
             "all": "全部",
             "technology": "科技",
@@ -126,5 +150,47 @@
     "toast": {
         "jumpingTo": "跳转到时间戳",
         "jumpingToTime": "正在跳转到 {{time}}..."
+    },
+    "progress": {
+        "title": "我的进度",
+        "stats": "统计",
+        "calendar": "日历",
+        "level": "等级",
+        "todayProgress": "今日进度",
+        "watchTime": "观看时长",
+        "goalMet": "目标达成！🎉",
+        "change": "修改",
+        "videosCompleted": "已完成视频",
+        "todayXPEarned": "今日获取经验",
+        "watchTimeXP": "观看时长",
+        "videoCompletions": "完成视频",
+        "totalWatchTime": "总观看时长",
+        "currentStreak": "当前连续",
+        "best": "最佳",
+        "nextLevel": "下一级",
+        "xpToGo": "经验进阶！",
+        "maxLevel": "你已达到最高等级！🎉",
+        "keepWatching": "继续加油！你的进步很棒🚀",
+        "viewAllLevels": "查看全部等级",
+        "days": "天",
+        "min": "分钟",
+        "hours": "小时"
+    },
+    "calendar": {
+        "title": "学习进度",
+        "subtitle": "跟踪每日观看时长并保持连续学习",
+        "currentStreak": "当前连续",
+        "bestStreak": "最佳连续",
+        "days": "天",
+        "minutesWatched": "观看时长：",
+        "weekdays": {
+            "sun": "周日",
+            "mon": "周一",
+            "tue": "周二",
+            "wed": "周三",
+            "thu": "周四",
+            "fri": "周五",
+            "sat": "周六"
+        }
     }
 }

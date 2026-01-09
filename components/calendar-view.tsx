@@ -5,8 +5,10 @@ import { useUserProgress } from "@/hooks/use-user-progress"
 import type { DailyProgress } from "@/types/user-progress"
 import { ChevronLeft, ChevronRight, Flame, Trophy } from "lucide-react"
 import { useState } from "react"
+import { useI18n } from "@/contexts/i18n-context"
 
 export function CalendarView() {
+    const { t } = useI18n()
     const { progress, dailyGoal } = useUserProgress()
     const [currentDate, setCurrentDate] = useState(new Date())
 
@@ -135,22 +137,22 @@ export function CalendarView() {
             {/* Header with stats */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold">Learning Progress</h1>
-                    <p className="text-sm text-muted-foreground">Track your daily watch time and maintain your streak</p>
+                    <h1 className="text-2xl font-bold">{t('calendar.title')}</h1>
+                    <p className="text-sm text-muted-foreground">{t('calendar.subtitle')}</p>
                 </div>
                 <div className="flex gap-4">
                     <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-100 dark:bg-orange-900/30">
                         <Flame className="text-orange-500" size={20} />
                         <div>
-                            <div className="text-xs text-muted-foreground">Current Streak</div>
-                            <div className="text-lg font-bold">{progress.currentStreak} days</div>
+                            <div className="text-xs text-muted-foreground">{t('calendar.currentStreak')}</div>
+                            <div className="text-lg font-bold">{progress.currentStreak} {t('calendar.days')}</div>
                         </div>
                     </div>
                     <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-yellow-100 dark:bg-yellow-900/30">
                         <Trophy className="text-yellow-600 dark:text-yellow-500" size={20} />
                         <div>
-                            <div className="text-xs text-muted-foreground">Best Streak</div>
-                            <div className="text-lg font-bold">{progress.longestStreak} days</div>
+                            <div className="text-xs text-muted-foreground">{t('calendar.bestStreak')}</div>
+                            <div className="text-lg font-bold">{progress.longestStreak} {t('calendar.days')}</div>
                         </div>
                     </div>
                 </div>
@@ -177,7 +179,7 @@ export function CalendarView() {
 
             {/* Day labels */}
             <div className="grid grid-cols-7 gap-2 text-center">
-                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+                {[t('calendar.weekdays.sun'), t('calendar.weekdays.mon'), t('calendar.weekdays.tue'), t('calendar.weekdays.wed'), t('calendar.weekdays.thu'), t('calendar.weekdays.fri'), t('calendar.weekdays.sat')].map(day => (
                     <div key={day} className="text-sm font-medium text-muted-foreground">
                         {day}
                     </div>
@@ -191,7 +193,7 @@ export function CalendarView() {
 
             {/* Legend */}
             <div className="flex flex-wrap items-center justify-center gap-4 pt-4 border-t border-border">
-                <span className="text-sm text-muted-foreground">Minutes watched:</span>
+                <span className="text-sm text-muted-foreground">{t('calendar.minutesWatched')}</span>
                 <div className="flex items-center gap-2">
                     <div className="w-6 h-6 rounded bg-muted" />
                     <span className="text-xs">0</span>

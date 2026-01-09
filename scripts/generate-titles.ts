@@ -16,6 +16,8 @@ interface VocabFile {
     videoId: string
     title?: string
     title_zh?: string
+    description?: string
+    description_zh?: string
     extractedAt: string
     difficulty: string
     totalWords: number
@@ -136,30 +138,80 @@ function generateTitle(videoId: string, words: VocabWord[]): { title: string, ti
     return { title, title_zh }
 }
 
+function generateDescription(videoId: string, words: VocabWord[], title: string): { description: string, description_zh: string } {
+    const topics = analyzeTopics(words)
+    const keyWords = words.slice(0, 5).map(w => w.word).join(', ')
+
+    // Generate descriptions based on title and content
+    let description = ''
+    let description_zh = ''
+
+    if (title.includes('Work-Life Balance')) {
+        description = 'Explore why work can make people unhappy and learn practical English phrases to describe stress, burnout, and boring jobs. The BBC Six Minute English discussion links fast-paced British work culture to mood at work and includes a quick quiz to help learners talk about jobs in English.'
+        description_zh = '探索为什么工作会让人不快乐，学习描述压力、倦怠和无聊工作的实用英语短语。BBC六分钟英语讨论将快节奏的英国工作文化与工作情绪联系起来，并包含一个快速测验，帮助学习者用英语谈论工作。'
+    } else if (title.includes('Avoiding Burnout')) {
+        description = 'Learn key English vocabulary about workplace burnout and mental health. This video explains the warning signs of burnout and practical strategies for managing workplace stress while maintaining productivity.'
+        description_zh = '学习关于职场倦怠和心理健康的关键英语词汇。本视频解释了倦怠的预警信号，以及在保持生产力的同时管理职场压力的实用策略。'
+    } else if (title.includes('Technology That Won\'t Go Away')) {
+        description = 'Discover technologies that refuse to become obsolete despite newer alternatives. Learn English vocabulary about innovation, legacy systems, and the surprising resilience of older technology in modern life.'
+        description_zh = '发现那些尽管有更新的替代品却拒绝过时的技术。学习关于创新、遗留系统以及旧技术在现代生活中令人惊讶的韧性的英语词汇。'
+    } else if (topics.includes('engineering')) {
+        description = 'Learn about engineering marvels and construction techniques while building your English vocabulary. This video explains key concepts in civil engineering, architecture, and modern building technology.'
+        description_zh = '了解工程奇迹和建筑技术，同时扩展您的英语词汇。本视频解释了土木工程、建筑和现代建筑技术的关键概念。'
+    } else if (topics.includes('food')) {
+        description = 'Explore culinary arts and food culture while learning essential English vocabulary for discussing cooking, ingredients, and dining. Perfect for language learners interested in gastronomy.'
+        description_zh = '探索烹饪艺术和饮食文化，同时学习讨论烹饪、食材和用餐的基本英语词汇。非常适合对美食感兴趣的语言学习者。'
+    } else if (topics.includes('health') || topics.includes('wellness')) {
+        description = 'Understand important health and wellness concepts while expanding your English medical vocabulary. This video covers key terms related to physical and mental well-being.'
+        description_zh = '了解重要的健康和养生概念，同时扩展您的英语医学词汇。本视频涵盖与身心健康相关的关键术语。'
+    } else if (topics.includes('culture')) {
+        description = 'Discover cultural traditions and heritage while learning English vocabulary for discussing customs, festivals, and social practices from around the world.'
+        description_zh = '发现文化传统和遗产，同时学习讨论来自世界各地的习俗、节日和社会习俗的英语词汇。'
+    } else if (topics.includes('travel')) {
+        description = 'Learn travel and tourism vocabulary while exploring exciting destinations. This video helps you practice English expressions for discussing adventures, journeys, and exploration.'
+        description_zh = '学习旅行和旅游词汇，同时探索令人兴奋的目的地。本视频帮助您练习讨论冒险、旅程和探索的英语表达。'
+    } else {
+        // Generic description based on key vocabulary
+        const topWords = words.slice(0, 3).map(w => w.word).join(', ')
+        description = `Learn essential English vocabulary including ${topWords}. This video provides practical examples and context to help you master these important words and phrases.`
+        description_zh = `学习包括${words.slice(0, 3).map(w => w.definition.split('；')[0].split('，')[0]).join('、')}在内的基本英语词汇。本视频提供实用的例子和语境，帮助您掌握这些重要的单词和短语。`
+    }
+
+    return { description, description_zh }
+}
+
 async function processVocabFile(filePath: string) {
     console.log(`Processing: ${filePath}`)
 
     const content = fs.readFileSync(filePath, 'utf-8')
     const data: VocabFile = JSON.parse(content)
 
-    // Skip if already has title
-    if (data.title && data.title_zh) {
-        console.log(`  ✓ Already has title: ${data.title}`)
+    // Skip if already has title and descriptions
+    if (data.title && data.title_zh && data.description && data.description_zh) {
+        console.log(`  ✓ Already has title and description: ${data.title}`)
         return
     }
 
-    // Generate titles
-    const { title, title_zh } = generateTitle(data.videoId, data.words)
+    // Generate titles if needed
+    if (!data.title || !data.title_zh) {
+        const { title, title_zh } = generateTitle(data.videoId, data.words)
+        data.title = title
+        data.title_zh = title_zh
+        console.log(`  ✓ Generated title: ${title}`)
+        console.log(`  ✓ 中文标题: ${title_zh}`)
+    }
 
-    // Add titles to data
-    data.title = title
-    data.title_zh = title_zh
+    // Generate descriptions if needed
+    if (!data.description || !data.description_zh) {
+        const { description, description_zh } = generateDescription(data.videoId, data.words, data.title)
+        data.description = description
+        data.description_zh = description_zh
+        console.log(`  ✓ Generated description`)
+        console.log(`  ✓ 中文描述: ${description_zh.substring(0, 50)}...`)
+    }
 
     // Write back to file
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2))
-
-    console.log(`  ✓ Generated: ${title}`)
-    console.log(`  ✓ 中文: ${title_zh}`)
 }
 
 async function main() {

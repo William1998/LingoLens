@@ -2,6 +2,7 @@
 
 import { Repeat } from 'lucide-react'
 import type { RepeatMode } from '@/hooks/use-repeat-mode'
+import { useI18n } from '@/contexts/i18n-context'
 
 interface RepeatModeSelectorProps {
     repeatMode: RepeatMode
@@ -20,6 +21,14 @@ export function RepeatModeSelector({
     onRepeatModeChange,
     className = ''
 }: RepeatModeSelectorProps) {
+    const { t } = useI18n()
+
+    const REPEAT_OPTIONS = [
+        { value: 'none' as RepeatMode, labelKey: 'repeatMode.singlePlay', icon: '▶️', descriptionKey: 'repeatMode.playOnce' },
+        { value: 'video' as RepeatMode, labelKey: 'repeatMode.videoLoop', icon: '🔁', descriptionKey: 'repeatMode.repeatVideo' },
+        { value: 'sentence' as RepeatMode, labelKey: 'repeatMode.sentenceLoop', icon: '🔂', descriptionKey: 'repeatMode.repeatSentence' },
+    ] as const
+
     const currentOption = REPEAT_OPTIONS.find(opt => opt.value === repeatMode) || REPEAT_OPTIONS[0]
 
     return (
@@ -27,10 +36,10 @@ export function RepeatModeSelector({
             {/* Trigger Button */}
             <button
                 className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-accent transition-colors"
-                title={currentOption.description}
+                title={t(currentOption.descriptionKey)}
             >
                 <Repeat className={repeatMode !== 'none' ? 'text-primary' : ''} size={20} />
-                <span className="text-sm hidden sm:inline">{currentOption.label}</span>
+                <span className="text-sm hidden sm:inline">{t(currentOption.labelKey)}</span>
             </button>
 
             {/* Dropdown Menu */}
@@ -55,10 +64,10 @@ export function RepeatModeSelector({
                         >
                             <span className="text-xl">{option.icon}</span>
                             <div className="flex-1">
-                                <div className="font-medium text-sm">{option.label}</div>
+                                <div className="font-medium text-sm">{t(option.labelKey)}</div>
                                 <div className={`text-xs ${repeatMode === option.value ? 'opacity-90' : 'text-muted-foreground'
                                     }`}>
-                                    {option.description}
+                                    {t(option.descriptionKey)}
                                 </div>
                             </div>
                             {repeatMode === option.value && (

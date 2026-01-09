@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Filter } from "lucide-react"
+import { useI18n } from "@/contexts/i18n-context"
 
 export type DifficultyFilter = 'all' | 'beginner' | 'intermediate' | 'advanced'
 export type WatchedFilter = 'all' | 'watched' | 'unwatched'
@@ -24,6 +25,7 @@ export function AdvancedFilters({
     onWatchedChange,
     onLengthChange
 }: AdvancedFiltersProps) {
+    const { t } = useI18n()
     const [isOpen, setIsOpen] = useState(false)
 
     const activeFiltersCount = [
@@ -39,7 +41,7 @@ export function AdvancedFilters({
                 className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border bg-background hover:bg-muted transition-colors"
             >
                 <Filter className="h-4 w-4" />
-                <span className="text-sm font-medium">Filters</span>
+                <span className="text-sm font-medium">{t('videoLibrary.filters')}</span>
                 {activeFiltersCount > 0 && (
                     <span className="ml-1 px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-xs font-bold">
                         {activeFiltersCount}
@@ -56,18 +58,18 @@ export function AdvancedFilters({
                     <div className="absolute top-full right-0 mt-2 w-80 rounded-lg border border-border bg-background shadow-lg z-20 p-4 space-y-4">
                         {/* Difficulty Filter */}
                         <div>
-                            <label className="text-sm font-semibold mb-2 block">Difficulty</label>
+                            <label className="text-sm font-semibold mb-2 block">{t('videoLibrary.difficulty')}</label>
                             <div className="grid grid-cols-2 gap-2">
                                 {(['all', 'beginner', 'intermediate', 'advanced'] as DifficultyFilter[]).map(level => (
                                     <button
                                         key={level}
                                         onClick={() => onDifficultyChange(level)}
                                         className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${difficulty === level
-                                                ? 'bg-primary text-primary-foreground'
-                                                : 'bg-muted hover:bg-muted/80'
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'bg-muted hover:bg-muted/80'
                                             }`}
                                     >
-                                        {level === 'all' ? 'All Levels' : level.charAt(0).toUpperCase() + level.slice(1)}
+                                        {level === 'all' ? t('videoLibrary.allLevels') : t('videoLibrary.' + level)}
                                     </button>
                                 ))}
                             </div>
@@ -75,18 +77,18 @@ export function AdvancedFilters({
 
                         {/* Watched Status Filter */}
                         <div>
-                            <label className="text-sm font-semibold mb-2 block">Status</label>
+                            <label className="text-sm font-semibold mb-2 block">{t('videoLibrary.status')}</label>
                             <div className="grid grid-cols-3 gap-2">
                                 {(['all', 'watched', 'unwatched'] as WatchedFilter[]).map(status => (
                                     <button
                                         key={status}
                                         onClick={() => onWatchedChange(status)}
                                         className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${watched === status
-                                                ? 'bg-primary text-primary-foreground'
-                                                : 'bg-muted hover:bg-muted/80'
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'bg-muted hover:bg-muted/80'
                                             }`}
                                     >
-                                        {status === 'all' ? 'All' : status === 'watched' ? 'Watched' : 'New'}
+                                        {status === 'all' ? t('videoLibrary.all') : status === 'watched' ? t('videoLibrary.watched') : t('videoLibrary.new')}
                                     </button>
                                 ))}
                             </div>
@@ -94,24 +96,24 @@ export function AdvancedFilters({
 
                         {/* Length Filter */}
                         <div>
-                            <label className="text-sm font-semibold mb-2 block">Length</label>
+                            <label className="text-sm font-semibold mb-2 block">{t('videoLibrary.length')}</label>
                             <div className="space-y-2">
                                 {[
-                                    { value: 'all' as LengthFilter, label: 'All Lengths' },
-                                    { value: 'short' as LengthFilter, label: '< 10 mins' },
-                                    { value: 'medium' as LengthFilter, label: '10-20 mins' },
-                                    { value: 'long' as LengthFilter, label: '20-30 mins' },
-                                    { value: 'verylong' as LengthFilter, label: '> 30 mins' },
+                                    { value: 'all' as LengthFilter, labelKey: 'videoLibrary.allLengths' },
+                                    { value: 'short' as LengthFilter, labelKey: 'videoLibrary.lessThan10' },
+                                    { value: 'medium' as LengthFilter, labelKey: 'videoLibrary.10to20' },
+                                    { value: 'long' as LengthFilter, labelKey: 'videoLibrary.20to30' },
+                                    { value: 'verylong' as LengthFilter, labelKey: 'videoLibrary.moreThan30' },
                                 ].map(option => (
                                     <button
                                         key={option.value}
                                         onClick={() => onLengthChange(option.value)}
                                         className={`w-full px-3 py-2 rounded-lg text-sm font-medium transition-colors text-left ${length === option.value
-                                                ? 'bg-primary text-primary-foreground'
-                                                : 'bg-muted hover:bg-muted/80'
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'bg-muted hover:bg-muted/80'
                                             }`}
                                     >
-                                        {option.label}
+                                        {t(option.labelKey)}
                                     </button>
                                 ))}
                             </div>

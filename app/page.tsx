@@ -251,7 +251,7 @@ export default function Home() {
             {/* Breadcrumb and Filter Row */}
             <div className="border-b border-border bg-background px-8 py-4">
                 <div className="flex items-center justify-between">
-                    <Breadcrumb items={[{ label: 'Library' }]} />
+                    <Breadcrumb items={[{ label: t('videoLibrary.library') }]} />
                     <div className="flex items-center gap-3">
                         <CategoryDropdown
                             selectedCategories={selectedCategories}

@@ -9,6 +9,8 @@ interface VocabFile {
     videoId: string
     title?: string
     title_zh?: string
+    description?: string
+    description_zh?: string
 }
 
 interface VideoMetadata {
@@ -21,6 +23,7 @@ interface VideoMetadata {
     duration: number
     difficulty: string
     description: string
+    description_zh?: string
     thumbnailUrl: string
 }
 
@@ -36,7 +39,7 @@ async function main() {
 
     console.log(`Found ${videoMatches.length} videos in videos.ts\n`)
 
-    const titleMap = new Map<string, { title: string, title_zh: string }>()
+    const titleMap = new Map<string, { title: string, title_zh: string, description?: string, description_zh?: string }>()
 
     // Scan all vocab.json files
     const categories = fs.readdirSync(videosDir).filter(item => {
@@ -60,8 +63,18 @@ async function main() {
                 const baseId = data.videoId
                 const legacyId = category + '-' + baseId.split('-').pop() // e.g., business-001
 
-                titleMap.set(baseId, { title: data.title, title_zh: data.title_zh })
-                titleMap.set(legacyId, { title: data.title, title_zh: data.title_zh })
+                titleMap.set(baseId, {
+                    title: data.title,
+                    title_zh: data.title_zh,
+                    description: data.description,
+                    description_zh: data.description_zh
+                })
+                titleMap.set(legacyId, {
+                    title: data.title,
+                    title_zh: data.title_zh,
+                    description: data.description,
+                    description_zh: data.description_zh
+                })
 
                 console.log(`✓ ${baseId}: ${data.title}`)
             }

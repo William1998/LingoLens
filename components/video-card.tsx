@@ -66,12 +66,12 @@ export function VideoCard({ video, onClick }: VideoCardProps) {
             {/* Content */}
             <div className="flex flex-1 flex-col p-4">
                 <h3 className="mb-2 font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors">
-                    {video.title}
+                    {locale === 'zh' && video.title_zh ? video.title_zh : video.title}
                 </h3>
 
-                {video.description && (
+                {(video.description || video.description_zh) && (
                     <p className="mb-3 text-sm text-muted-foreground line-clamp-2">
-                        {video.description}
+                        {locale === 'zh' && video.description_zh ? video.description_zh : video.description}
                     </p>
                 )}
 

@@ -82,6 +82,7 @@ export interface TranscriptData {
 export interface VideoMetadata {
     id: string
     title: string
+    title_zh?: string
     category: Category
     videoFile: string      // relative path from /public/videos/
     subtitleFile: string   // TTML file path
@@ -89,6 +90,7 @@ export interface VideoMetadata {
     difficulty: Difficulty
     thumbnailUrl?: string
     description?: string
+    description_zh?: string
 }
 
 export interface VideoWithVocabulary extends VideoMetadata {

@@ -257,13 +257,14 @@ export function FlashcardViewer({ cards, onClose }: FlashcardViewerProps) {
                         className="relative w-full h-[400px] cursor-pointer preserve-3d"
                         animate={{ rotateY: isFlipped ? 180 : 0 }}
                         transition={{ duration: 0.4 }}
-                        onClick={handleFlip}
+
                         style={{ transformStyle: 'preserve-3d' }}
                     >
                         {/* Front */}
                         <div
-                            className="absolute inset-0 w-full h-full bg-background border border-border rounded-2xl shadow-sm p-8 flex flex-col items-center justify-center backface-hidden"
+                            className="absolute inset-0 w-full h-full bg-background border border-border rounded-2xl shadow-sm p-8 flex flex-col items-center justify-center backface-hidden cursor-pointer"
                             style={{ backfaceVisibility: 'hidden' }}
+                            onClick={handleFlip}
                         >
                             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-8">
                                 {currentCard.metadata?.cefrLevel || t('flashcards.labels.vocab')}
