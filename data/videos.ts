@@ -7,7 +7,7 @@ import type { VideoMetadata } from '@/types/video'
 export const sampleVideos: VideoMetadata[] = [
     {
         id: 'business-001',
-        title: 'Business 001',
+        title: 'Work-Life Balance & Workplace Stress',
         category: 'business',
         videoFile: 'business/video-biz-001.mp4',
         subtitleFile: 'business/video-biz-001.ttml',
@@ -18,7 +18,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-003',
-        title: 'Engineering 003',
+        title: 'Learning About Go Up',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-003.mp4',
         subtitleFile: 'engineering/video-engineering-003.ttml',
@@ -29,7 +29,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-004',
-        title: 'Engineering 004',
+        title: 'Culture & Traditions',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-004.mp4',
         subtitleFile: 'engineering/video-engineering-004.ttml',
@@ -40,7 +40,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-005',
-        title: 'Engineering 005',
+        title: 'Engineering Innovation',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-005.mp4',
         subtitleFile: 'engineering/video-engineering-005.ttml',
@@ -51,7 +51,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-006',
-        title: 'Engineering 006',
+        title: 'Culture & Traditions',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-006.mp4',
         subtitleFile: 'engineering/video-engineering-006.ttml',
@@ -62,7 +62,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-007',
-        title: 'Engineering 007',
+        title: 'Learning About In An Uproar',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-007.mp4',
         subtitleFile: 'engineering/video-engineering-007.ttml',
@@ -73,7 +73,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-008',
-        title: 'Engineering 008',
+        title: 'Technology That Won\'t Go Away',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-008.mp4',
         subtitleFile: 'engineering/video-engineering-008.ttml',
@@ -84,7 +84,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-009',
-        title: 'Engineering 009',
+        title: 'Learning About Grind To A Halt',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-009.mp4',
         subtitleFile: 'engineering/video-engineering-009.ttml',
@@ -95,7 +95,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-010',
-        title: 'Engineering 010',
+        title: 'Learning About Snapped',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-010.mp4',
         subtitleFile: 'engineering/video-engineering-010.ttml',
@@ -106,7 +106,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-011',
-        title: 'Engineering 011',
+        title: 'Learning About Out Of Place',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-011.mp4',
         subtitleFile: 'engineering/video-engineering-011.ttml',
@@ -117,7 +117,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-012',
-        title: 'Engineering 012',
+        title: 'Learning About Finite',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-012.mp4',
         subtitleFile: 'engineering/video-engineering-012.ttml',
@@ -128,7 +128,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-013',
-        title: 'Engineering 013',
+        title: 'Learning About Dismantled',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-013.mp4',
         subtitleFile: 'engineering/video-engineering-013.ttml',
@@ -139,7 +139,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-014',
-        title: 'Engineering 014',
+        title: 'Learning About Off Course',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-014.mp4',
         subtitleFile: 'engineering/video-engineering-014.ttml',
@@ -150,7 +150,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-015',
-        title: 'Engineering 015',
+        title: 'Learning About Ascend The Throne',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-015.mp4',
         subtitleFile: 'engineering/video-engineering-015.ttml',
@@ -161,7 +161,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-016',
-        title: 'Engineering 016',
+        title: 'Learning About Bring To Life',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-016.mp4',
         subtitleFile: 'engineering/video-engineering-016.ttml',
@@ -172,7 +172,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-017',
-        title: 'Engineering 017',
+        title: 'Culture & Traditions',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-017.mp4',
         subtitleFile: 'engineering/video-engineering-017.ttml',
@@ -183,7 +183,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-018',
-        title: 'Engineering 018',
+        title: 'Culture & Traditions',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-018.mp4',
         subtitleFile: 'engineering/video-engineering-018.ttml',
@@ -194,7 +194,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-engineering-019',
-        title: 'Engineering 019',
+        title: 'Learning About Breathtaking',
         category: 'engineering',
         videoFile: 'engineering/video-engineering-019.mp4',
         subtitleFile: 'engineering/video-engineering-019.ttml',
@@ -205,7 +205,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-food-001',
-        title: 'Food 001',
+        title: 'Food & Culinary Arts',
         category: 'food',
         videoFile: 'food/video-food-001.mp4',
         subtitleFile: 'food/video-food-001.ttml',
@@ -216,7 +216,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-tech-001',
-        title: 'Obsolete Technology Explained',
+        title: 'Technology That Won\'t Go Away',
         category: 'technology',
         videoFile: 'technology/video-tech-001.mp4',
         subtitleFile: 'technology/video-tech-001.ttml',
@@ -227,7 +227,7 @@ export const sampleVideos: VideoMetadata[] = [
     },
     {
         id: 'video-wellness-001',
-        title: 'How Your Immune System Works',
+        title: 'Learning About Telltale',
         category: 'wellness',
         videoFile: 'wellness/video-wellness-001.mp4',
         subtitleFile: 'wellness/video-wellness-001.ttml',

@@ -6,8 +6,10 @@ import { ArrowLeft } from "lucide-react"
 import { Header } from "@/components/header"
 import { FavoritesPanel } from "@/components/favorites-panel"
 import { getAllVideos } from "@/data/videos"
+import { useI18n } from "@/contexts/i18n-context"
 
 export default function FavoritesPage() {
+    const { t } = useI18n()
     const router = useRouter()
     const videos = getAllVideos()
     const pendingTimestampRef = useRef<number | null>(null)
@@ -72,7 +74,7 @@ export default function FavoritesPage() {
                     className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors min-h-[44px]"
                 >
                     <ArrowLeft className="w-5 h-5" />
-                    <span>Back to Library</span>
+                    <span>{t('navigation.backToLibrary')}</span>
                 </button>
             </div>
 

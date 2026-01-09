@@ -3,27 +3,30 @@
 import { useState } from "react"
 import { ChevronDown, X } from "lucide-react"
 import type { Category } from "@/types/video"
+import { useI18n } from "@/contexts/i18n-context"
 
 interface CategoryDropdownProps {
     selectedCategories: (Category | 'all')[]
     onCategoryChange: (selected: (Category | 'all')[]) => void
 }
 
-const categories: { value: Category | 'all', label: string, emoji: string }[] = [
-    { value: 'all', label: 'All', emoji: '🌐' },
-    { value: 'technology', label: 'Technology', emoji: '💻' },
-    { value: 'business', label: 'Business', emoji: '💼' },
-    { value: 'culture', label: 'Culture', emoji: '🎭' },
-    { value: 'food', label: 'Food & Culinary', emoji: '🍜' },
-    { value: 'education', label: 'Education', emoji: '📚' },
-    { value: 'travel', label: 'Travel', emoji: '✈️' },
-    { value: 'art', label: 'Art & Design', emoji: '🎨' },
-    { value: 'wellness', label: 'Wellness', emoji: '🧘' },
-    { value: 'engineering', label: 'Engineering', emoji: '⚙️' },
-]
 
 export function CategoryDropdown({ selectedCategories, onCategoryChange }: CategoryDropdownProps) {
+    const { t } = useI18n()
     const [isOpen, setIsOpen] = useState(false)
+
+    const categories: { value: Category | 'all', label: string, emoji: string }[] = [
+        { value: 'all', label: t('videoLibrary.categories.all'), emoji: '🌐' },
+        { value: 'technology', label: t('videoLibrary.categories.technology'), emoji: '💻' },
+        { value: 'business', label: t('videoLibrary.categories.business'), emoji: '💼' },
+        { value: 'culture', label: t('videoLibrary.categories.culture'), emoji: '🎭' },
+        { value: 'food', label: t('videoLibrary.categories.food'), emoji: '🍜' },
+        { value: 'education', label: t('videoLibrary.categories.education'), emoji: '📚' },
+        { value: 'travel', label: t('videoLibrary.categories.travel'), emoji: '✈️' },
+        { value: 'art', label: t('videoLibrary.categories.art'), emoji: '🎨' },
+        { value: 'wellness', label: t('videoLibrary.categories.wellness'), emoji: '🧘' },
+        { value: 'engineering', label: t('videoLibrary.categories.engineering'), emoji: '⚙️' },
+    ]
 
     const toggleCategory = (category: Category | 'all') => {
         if (category === 'all') {
@@ -40,7 +43,7 @@ export function CategoryDropdown({ selectedCategories, onCategoryChange }: Categ
     }
 
     const selectedLabels = selectedCategories.includes('all')
-        ? 'All Categories'
+        ? t('videoLibrary.allCategories')
         : selectedCategories.map(c => categories.find(cat => cat.value === c)?.label).join(', ')
 
     return (

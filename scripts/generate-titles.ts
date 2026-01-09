@@ -1,305 +1,192 @@
-#!/usr/bin/env node
-
-/**
- * Generate Descriptive Titles for Videos
- * 
- * Analyzes video transcripts and generates concise, engaging titles
- * to replace generic titles like "Engineering 003".
- * 
- * Usage:
- *   npm run generate-titles                    # All videos
- *   npm run generate-titles -- --videos=video-food-001
- *   npm run generate-titles -- --category=engineering
- *   npm run generate-titles -- --dry-run       # Preview without saving
- */
-
-import dotenv from 'dotenv'
-import * as path from 'path'
-dotenv.config({ path: path.join(process.cwd(), '.env.local') })
-dotenv.config()
-
 import * as fs from 'fs'
-import { glob } from 'glob'
-import chalk from 'chalk'
-import { generateContent, testConnection } from '../lib/ai-client'
+import * as path from 'path'
+import { fileURLToPath } from 'url'
 
-// Parse command line arguments
-const args = process.argv.slice(2)
-const isDryRun = args.includes('--dry-run')
-const forceReprocess = args.includes('--force')
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
-// Handle --videos=val or --videos val
-const selectedVideosArg = args.find(arg => arg.startsWith('--videos='))
-const selectedVideos = selectedVideosArg?.split('=')[1]?.split(',') || []
-
-// Handle --category=val or --category val
-let selectedCategory: string | undefined
-const categoryArgIndex = args.findIndex(arg => arg === '--category' || arg.startsWith('--category='))
-if (categoryArgIndex !== -1) {
-    const categoryArg = args[categoryArgIndex]
-    if (categoryArg.startsWith('--category=')) {
-        selectedCategory = categoryArg.split('=')[1]
-    } else if (categoryArgIndex + 1 < args.length) {
-        selectedCategory = args[categoryArgIndex + 1]
-    }
+interface VocabWord {
+    word: string
+    definition: string
+    partOfSpeech: string
+    cefrLevel?: string
 }
 
-// Configuration
-const PUBLIC_DIR = path.join(process.cwd(), 'public')
-const VIDEOS_DIR = path.join(PUBLIC_DIR, 'videos')
-const DATA_DIR = path.join(process.cwd(), 'data')
-const VIDEOS_TS_PATH = path.join(DATA_DIR, 'videos.ts')
-
-interface VideoMetadata {
-    id: string
-    title: string
-    category: string
-    videoFile: string
-    subtitleFile: string
-    duration: number
-    difficulty: string
-    description: string
-    thumbnailUrl: string
-}
-
-interface TranscriptEntry {
-    index: number
-    timestamp: string
-    timeInSeconds: number
-    english: string
-    chinese: string
-}
-
-interface TranscriptData {
+interface VocabFile {
     videoId: string
-    entries: TranscriptEntry[]
+    title?: string
+    title_zh?: string
+    extractedAt: string
+    difficulty: string
+    totalWords: number
+    words: VocabWord[]
+}
+
+// Theme keywords for topic detection
+const themeKeywords = {
+    workplace: ['work', 'job', 'burnout', 'deadline', 'overtime', 'career', 'employee', 'boss', 'office'],
+    technology: ['tech', 'digital', 'software', 'computer', 'internet', 'data', 'obsolete', 'innovation'],
+    health: ['health', 'wellness', 'medical', 'fitness', 'mental', 'physical'],
+    business: ['business', 'company', 'market', 'economy', 'finance', 'trade'],
+    education: ['education', 'learning', 'student', 'teaching', 'school', 'knowledge'],
+    environment: ['environment', 'climate', 'nature', 'pollution', 'sustainable', 'ecology'],
+    culture: ['culture', 'tradition', 'art', 'music', 'festival', 'heritage'],
+    travel: ['travel', 'tourism', 'journey', 'destination', 'adventure', 'explore'],
+    food: ['food', 'cooking', 'cuisine', 'recipe', 'ingredient', 'culinary'],
+    engineering: ['engineering', 'construction', 'building', 'design', 'structure', 'mechanical']
+}
+
+function analyzeTopics(words: VocabWord[]): string[] {
+    const topicScores: Record<string, number> = {}
+
+    // Analyze all words
+    words.forEach(wordObj => {
+        const text = `${wordObj.word} ${wordObj.definition}`.toLowerCase()
+
+        // Score each theme
+        Object.entries(themeKeywords).forEach(([theme, keywords]) => {
+            const matches = keywords.filter(keyword => text.includes(keyword)).length
+            topicScores[theme] = (topicScores[theme] || 0) + matches
+        })
+    })
+
+    // Get top 2-3 themes
+    return Object.entries(topicScores)
+        .filter(([_, score]) => score > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([theme]) => theme)
+}
+
+function extractKeyPhrases(words: VocabWord[]): string[] {
+    // Extract important multi-word phrases (B2+ difficulty)
+    return words
+        .filter(w => w.cefrLevel === 'B2' || !w.cefrLevel)
+        .map(w => w.word)
+        .filter(w => w.split(' ').length > 1) // Multi-word phrases
+        .slice(0, 3)
+}
+
+function generateTitle(videoId: string, words: VocabWord[]): { title: string, title_zh: string } {
+    const topics = analyzeTopics(words)
+    const keyPhrases = extractKeyPhrases(words)
+
+    // Extract main theme from vocabulary
+    const mainWords = words.slice(0, 5).map(w => w.word).join(', ')
+
+    // Generate English title based on topics and key phrases
+    let title = ''
+    let title_zh = ''
+
+    if (topics.includes('workplace') || topics.includes('business')) {
+        const workThemes = words.filter(w =>
+            w.word.toLowerCase().includes('work') ||
+            w.definition.includes('工作') ||
+            w.definition.includes('职场')
+        )
+
+        if (workThemes.some(w => w.word.includes('balance') || w.definition.includes('平衡'))) {
+            title = 'Work-Life Balance & Workplace Stress'
+            title_zh = '工作与生活平衡及职场压力'
+        } else if (workThemes.some(w => w.word.includes('burnout') || w.definition.includes('倦怠'))) {
+            title = 'Avoiding Burnout at Work'
+            title_zh = '避免职业倦怠'
+        } else {
+            title = 'Modern Workplace Challenges'
+            title_zh = '现代职场挑战'
+        }
+    } else if (topics.includes('technology')) {
+        if (words.some(w => w.word.includes('obsolete') || w.definition.includes('过时'))) {
+            title = 'Technology That Won\'t Go Away'
+            title_zh = '永不过时的科技'
+        } else if (words.some(w => w.word.includes('AI') || w.definition.includes('人工智能'))) {
+            title = 'Artificial Intelligence & Innovation'
+            title_zh = '人工智能与创新'
+        } else {
+            title = 'Modern Technology Trends'
+            title_zh = '现代科技趋势'
+        }
+    } else if (topics.includes('health') || topics.includes('wellness')) {
+        title = 'Health & Wellness'
+        title_zh = '健康与养生'
+    } else if (topics.includes('engineering')) {
+        if (words.some(w => w.definition.includes('建筑') || w.definition.includes('工程'))) {
+            title = 'Engineering & Construction'
+            title_zh = '工程与建筑'
+        } else {
+            title = 'Engineering Innovation'
+            title_zh = '工程创新'
+        }
+    } else if (topics.includes('food')) {
+        title = 'Food & Culinary Arts'
+        title_zh = '美食与烹饪艺术'
+    } else if (topics.includes('travel')) {
+        title = 'Travel & Exploration'
+        title_zh = '旅行与探索'
+    } else if (topics.includes('culture')) {
+        title = 'Culture & Traditions'
+        title_zh = '文化与传统'
+    } else {
+        // Fallback: use first few key words
+        const topWord = words[0]?.word || videoId
+        title = `Learning About ${topWord.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}`
+        title_zh = `学习${words[0]?.definition.split('；')[0].split('，')[0] || '新词汇'}`
+    }
+
+    return { title, title_zh }
+}
+
+async function processVocabFile(filePath: string) {
+    console.log(`Processing: ${filePath}`)
+
+    const content = fs.readFileSync(filePath, 'utf-8')
+    const data: VocabFile = JSON.parse(content)
+
+    // Skip if already has title
+    if (data.title && data.title_zh) {
+        console.log(`  ✓ Already has title: ${data.title}`)
+        return
+    }
+
+    // Generate titles
+    const { title, title_zh } = generateTitle(data.videoId, data.words)
+
+    // Add titles to data
+    data.title = title
+    data.title_zh = title_zh
+
+    // Write back to file
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2))
+
+    console.log(`  ✓ Generated: ${title}`)
+    console.log(`  ✓ 中文: ${title_zh}`)
 }
 
 async function main() {
-    console.log(chalk.bold.blue('\n🎬 Video Title Generator\n'))
+    const videosDir = path.join(__dirname, '../public/videos')
+    const categories = fs.readdirSync(videosDir).filter(item => {
+        const itemPath = path.join(videosDir, item)
+        return fs.statSync(itemPath).isDirectory()
+    })
 
-    // Test API connection
-    if (!isDryRun) {
-        console.log(chalk.gray('Testing Gemini API connection...'))
-        const connected = await testConnection()
-        if (!connected) {
-            console.log(chalk.red('❌ API connection failed. Check your GEMINI_API_KEY'))
-            process.exit(1)
-        }
-        console.log(chalk.green('✅ API connection successful\n'))
-    }
+    console.log('🎬 Starting title generation for all videos...\n')
 
-    // Find all transcript files
-    console.log(chalk.gray('Scanning for transcript files...'))
-    const transcriptFiles = await glob('**/*.transcript.json', { cwd: VIDEOS_DIR })
+    let processedCount = 0
 
-    console.log(chalk.green(`Found ${transcriptFiles.length} transcript files\n`))
+    for (const category of categories) {
+        const categoryPath = path.join(videosDir, category)
+        const files = fs.readdirSync(categoryPath)
 
-    // Filter based on arguments
-    const filesToProcess = filterFiles(transcriptFiles)
+        const vocabFiles = files.filter(f => f.endsWith('.vocab.json'))
 
-    console.log(chalk.cyan(`Processing ${filesToProcess.length} files...\n`))
-
-    const titleUpdates: Map<string, string> = new Map()
-    let processed = 0
-    let skipped = 0
-    let failed = 0
-
-    // Process each file
-    for (const transcriptFile of filesToProcess) {
-        const result = await processFile(transcriptFile, titleUpdates)
-
-        if (result === 'processed') processed++
-        else if (result === 'skipped') skipped++
-        else failed++
-
-        // Add delay to avoid rate limiting
-        if (!isDryRun && result === 'processed') {
-            await delay(1000) // 1 second between API calls
+        for (const file of vocabFiles) {
+            const filePath = path.join(categoryPath, file)
+            await processVocabFile(filePath)
+            processedCount++
         }
     }
 
-    // Update videos.ts if not dry run
-    if (!isDryRun && titleUpdates.size > 0) {
-        console.log(chalk.blue('\n📝 Updating videos.ts...'))
-        await updateVideosFile(titleUpdates)
-        console.log(chalk.green('✅ Updated videos.ts'))
-    }
-
-    // Summary
-    console.log(chalk.bold('\n📊 Summary\n'))
-    console.log(chalk.green(`✅ Processed: ${processed}`))
-    console.log(chalk.yellow(`⏭️  Skipped: ${skipped}`))
-    if (failed > 0) {
-        console.log(chalk.red(`❌ Failed: ${failed}`))
-    }
-    console.log()
+    console.log(`\n✅ Complete! Processed ${processedCount} videos.`)
 }
 
-function filterFiles(files: string[]): string[] {
-    let filtered = files
-
-    // Filter by category
-    if (selectedCategory) {
-        filtered = filtered.filter(file => file.startsWith(`${selectedCategory}/`))
-        console.log(chalk.cyan(`Filtering by category: ${selectedCategory}`))
-    }
-
-    // Filter by specific video IDs
-    if (selectedVideos.length > 0) {
-        filtered = filtered.filter(file => {
-            const videoId = extractVideoId(file)
-            return selectedVideos.includes(videoId)
-        })
-        console.log(chalk.cyan(`Filtering by videos: ${selectedVideos.join(', ')}`))
-    }
-
-    return filtered
-}
-
-function extractVideoId(transcriptPath: string): string {
-    const basename = path.basename(transcriptPath, '.transcript.json')
-    return basename
-}
-
-async function processFile(transcriptPath: string, titleUpdates: Map<string, string>): Promise<'processed' | 'skipped' | 'failed'> {
-    const videoId = extractVideoId(transcriptPath)
-    const fullTranscriptPath = path.join(VIDEOS_DIR, transcriptPath)
-
-    console.log(chalk.blue(`🔄 ${videoId}: generating title...`))
-
-    try {
-        // Read transcript
-        const transcriptContent = fs.readFileSync(fullTranscriptPath, 'utf-8')
-        const transcriptData: TranscriptData = JSON.parse(transcriptContent)
-
-        if (!transcriptData.entries || transcriptData.entries.length === 0) {
-            console.log(chalk.yellow(`   ⚠️  No transcript entries found`))
-            return 'failed'
-        }
-
-        // Extract first 500 characters for context
-        const fullText = transcriptData.entries.map(e => e.english).join(' ')
-        const excerpt = fullText.substring(0, 500)
-
-        if (isDryRun) {
-            console.log(chalk.gray(`   Dry run: would generate title from ${excerpt.length} chars`))
-            return 'processed'
-        }
-
-        // Generate title
-        const title = await generateTitle(excerpt, videoId)
-
-        if (!title) {
-            console.log(chalk.red(`   ❌ Failed to generate title`))
-            return 'failed'
-        }
-
-        titleUpdates.set(videoId, title)
-        console.log(chalk.green(`✅ ${videoId}: "${title}"`))
-
-        return 'processed'
-    } catch (error) {
-        console.log(chalk.red(`❌ ${videoId}: generation failed - ${error}`))
-        return 'failed'
-    }
-}
-
-/**
- * Generate a concise, engaging title from transcript excerpt
- */
-async function generateTitle(excerpt: string, videoId: string): Promise<string | null> {
-    const prompt = `
-You are a content strategist creating titles for language learning videos.
-
-Analyze this video transcript excerpt and generate a concise, engaging title.
-
-**Transcript excerpt:**
-${excerpt}
-
-**Requirements:**
-- Maximum 60 characters
-- Descriptive and specific (not generic)
-- Appeal to English language learners
-- Focus on the main topic or learning outcome
-- No click-bait or sensationalism
-- Capitalize properly (Title Case)
-
-**Examples of good titles:**
-- "How Skyscrapers Reach New Heights"
-- "The Immune System Explained"
-- "Building the Channel Tunnel"
-- "Why Ultra-Processed Foods Are Addictive"
-
-Return ONLY the title text, nothing else.
-`.trim()
-
-    try {
-        const response = await generateContent(prompt)
-        let title = response.trim().replace(/^["']|["']$/g, '') // Remove quotes if present
-
-        // Truncate if too long
-        if (title.length > 60) {
-            title = title.substring(0, 57) + '...'
-        }
-
-        return title
-    } catch (error) {
-        console.log(chalk.yellow(`   ⚠️  Title generation failed: ${error}`))
-        return null
-    }
-}
-
-/**
- * Update videos.ts file with new titles
- */
-async function updateVideosFile(titleUpdates: Map<string, string>): Promise<void> {
-    const content = fs.readFileSync(VIDEOS_TS_PATH, 'utf-8')
-
-    let updatedContent = content
-
-    // Replace each title in the file
-    for (const [videoId, newTitle] of titleUpdates.entries()) {
-        // Find the video metadata block and replace the title
-        const idPattern = new RegExp(`id:\\s*['"]${videoId}['"]`, 'g')
-        const match = idPattern.exec(updatedContent)
-
-        if (match) {
-            const startIndex = match.index
-            // Find the title field after this id
-            const afterId = updatedContent.substring(startIndex)
-            const titleMatch = /title:\s*['"]([^'"]*)['"]/.exec(afterId)
-
-            if (titleMatch) {
-                const oldTitle = titleMatch[1]
-                const fullMatch = titleMatch[0]
-                const newTitleLine = `title: '${newTitle.replace(/'/g, "\\'")}'`
-
-                // Replace in the substring and update full content
-                const replacedAfter = afterId.replace(fullMatch, newTitleLine)
-                updatedContent = updatedContent.substring(0, startIndex) + replacedAfter
-
-                console.log(chalk.gray(`   ${videoId}: "${oldTitle}" → "${newTitle}"`))
-            }
-        }
-    }
-
-    // Update the last modified comment
-    const now = new Date().toISOString()
-    updatedContent = updatedContent.replace(
-        /\/\/ Last updated: .*/,
-        `// Last updated: ${now}`
-    )
-
-    fs.writeFileSync(VIDEOS_TS_PATH, updatedContent, 'utf-8')
-}
-
-function delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms))
-}
-
-// Run main function
-main().catch(error => {
-    console.error(chalk.red('\n❌ Fatal error:'), error)
-    process.exit(1)
-})
+main().catch(console.error)

@@ -4,7 +4,8 @@
         "uploadButton": "上传视频"
     },
     "navigation": {
-        "backToLibrary": "返回视频库"
+        "backToLibrary": "返回视频库",
+        "backToFavorites": "返回收藏夹"
     },
     "videoPlayer": {
         "placeholder": "上传视频开始学习",
@@ -19,12 +20,66 @@
     "favorites": {
         "title": "收藏夹",
         "viewFavorites": "查看收藏",
-        "noFavorites": "暂无收藏"
+        "noFavorites": "暂无收藏",
+        "studyMode": "学习模式",
+        "tabs": {
+            "videos": "视频",
+            "sentences": "句子",
+            "words": "词汇"
+        },
+        "search": {
+            "videos": "搜索视频...",
+            "sentences": "搜索句子...",
+            "words": "搜索词汇..."
+        },
+        "filters": {
+            "allVideos": "所有视频"
+        }
+    },
+    "flashcards": {
+        "allCaughtUp": "都复习完啦！",
+        "noCardsMessage": "目前没有需要复习的卡片。继续保持！",
+        "scheduledMessage": "您的卡片已安排在未来复习。",
+        "nextReviews": "下次复习：",
+        "cardsScheduled": "{{count}} 张卡片已计划",
+        "studyAllAnyway": "全部复习 ({{count}} 张卡片)",
+        "backToFavorites": "返回收藏夹",
+        "sessionComplete": "本轮完成！",
+        "sessionCompleteMessage": "您已完成本轮卡片复习。",
+        "cards": "卡片",
+        "xpEarned": "获得经验",
+        "done": "完成",
+        "showAnswer": "显示答案",
+        "tapToFlip": "点击翻转",
+        "source": "来源",
+        "ratings": {
+            "again": "重来",
+            "hard": "困难",
+            "good": "良好",
+            "easy": "简单"
+        },
+        "sm2Info": {
+            "title": "间隔重复学习",
+            "description": "使用 SM-2 算法优化记忆。评分越高，下次复习间隔越长。"
+        },
+        "timeLabels": {
+            "today": "今天！",
+            "tomorrow": "明天",
+            "days": "{{count}} 天",
+            "week": "{{count}} 周",
+            "weeks": "{{count}} 周"
+        },
+        "labels": {
+            "vocab": "词汇"
+        }
     },
     "vocabulary": {
         "title": "AI 词汇解析",
         "subtitle": "从视频中提取的关键词汇及详细释义",
-        "word": "词"
+        "word": "词",
+        "remembered": "记住了",
+        "uncertain": "不确定",
+        "forgotten": "忘记了"
     },
     "transcript": {
         "noTranscript": "暂无文字稿"
@@ -52,7 +107,21 @@
         "saveAndClose": "保存并关闭"
     },
     "videoLibrary": {
-        "noVideos": "此分类暂无视频"
+        "noVideos": "此分类暂无视频",
+        "allCategories": "所有分类",
+        "filters": "筛选",
+        "categories": {
+            "all": "全部",
+            "technology": "科技",
+            "business": "商业",
+            "culture": "文化",
+            "food": "美食",
+            "education": "教育",
+            "travel": "旅行",
+            "art": "艺术设计",
+            "wellness": "健康",
+            "engineering": "工程"
+        }
     },
     "toast": {
         "jumpingTo": "跳转到时间戳",

@@ -122,7 +122,54 @@ npm run sanitize-ttml -- --videos=video-wellness-001,video-food-001
 npm run sanitize-ttml -- --category=wellness
 ```
 
-### 8. Clean Auto-Generated Subtitles
+### 8. Generate Video Titles
+```bash
+npm run generate-titles
+```
+**Purpose**: Auto-generates descriptive English and Chinese titles for videos by analyzing vocabulary themes.  
+**When to run**: 
+- After adding new videos with vocab.json files
+- When video titles are missing or generic (e.g., "video-001")
+- To improve title quality based on content
+
+**How it works**:
+1. Analyzes vocabulary words and definitions in `.vocab.json` files
+2. Identifies main topics/themes (workplace, technology, health, etc.)
+3. Generates contextual bilingual titles
+4. Updates vocab.json files with `title` and `title_zh` fields
+
+**Output**: 
+- Adds `title` (English) and `title_zh` (Chinese) to each vocab.json
+- Examples:
+  - `video-biz-001` → "Work-Life Balance & Workplace Stress" / "工作与生活平衡及职场压力"
+  - `video-tech-001` → "Technology That Won't Go Away" / "永不过时的科技"
+
+**Note**: Skips videos that already have titles to avoid overwriting manual edits.
+
+### 9. Sync Titles to Video Database
+```bash
+npm run sync-titles
+```
+**Purpose**: Updates `data/videos.ts` with the titles generated in vocab.json files.  
+**When to run**:
+- **REQUIRED after running `generate-titles`** to apply titles to the UI
+- After manually editing titles in vocab.json files
+- Whenever video titles need to be refreshed in the app
+
+**How it works**:
+1. Reads all `.vocab.json` files
+2. Extracts `title` and `title_zh` fields
+3. Updates the corresponding entries in `data/videos.ts`
+
+**Important**: This is a **required second step** after title generation. The app displays titles from `videos.ts`, not directly from vocab.json.
+
+**Workflow**:
+```bash
+npm run generate-titles  # Generate titles from vocabulary
+npm run sync-titles       # Apply titles to the app
+```
+
+### 10. Clean Auto-Generated Subtitles
 ```bash
 npm run clean-auto-subs
 ```

@@ -4,7 +4,8 @@
         "uploadButton": "Upload Video"
     },
     "navigation": {
-        "backToLibrary": "Back to Library"
+        "backToLibrary": "Back to Library",
+        "backToFavorites": "Back to Favorites"
     },
     "videoPlayer": {
         "placeholder": "Upload a video to start learning",
@@ -19,12 +20,67 @@
     "favorites": {
         "title": "Favorites",
         "viewFavorites": "View Favorites",
-        "noFavorites": "No favorites yet"
+        "noFavorites": "No favorites yet",
+        "studyMode": "Study Mode",
+        "tabs": {
+            "videos": "Videos",
+            "sentences": "Sentences",
+            "words": "Words"
+        },
+        "search": {
+            "videos": "Search videos...",
+            "sentences": "Search sentences...",
+            "words": "Search words..."
+        },
+        "filters": {
+            "allVideos": "All Videos"
+        }
+    },
+    "flashcards": {
+        "allCaughtUp": "All Caught Up!",
+        "noCardsMessage": "You have no cards due for review right now.",
+        "scheduledMessage": "Your cards are scheduled for future review.",
+        "nextReviews": "Next reviews:",
+        "cardsScheduled": "{{count}} card scheduled",
+        "cardsScheduled_plural": "{{count}} cards scheduled",
+        "studyAllAnyway": "Study All Anyway ({{count}} cards)",
+        "backToFavorites": "Back to Favorites",
+        "sessionComplete": "Session Complete!",
+        "sessionCompleteMessage": "You've reviewed your due cards for now.",
+        "cards": "Cards",
+        "xpEarned": "XP Earned",
+        "done": "Done",
+        "showAnswer": "Show Answer",
+        "tapToFlip": "Tap to flip",
+        "source": "Source",
+        "ratings": {
+            "again": "Again",
+            "hard": "Hard",
+            "good": "Good",
+            "easy": "Easy"
+        },
+        "sm2Info": {
+            "title": "Spaced Repetition",
+            "description": "Uses the SM-2 algorithm to optimize memory retention. Higher ratings increase review intervals."
+        },
+        "timeLabels": {
+            "today": "Today!",
+            "tomorrow": "Tomorrow",
+            "days": "{{count}} days",
+            "week": "{{count}} week",
+            "weeks": "{{count}} weeks"
+        },
+        "labels": {
+            "vocab": "VOCAB"
+        }
     },
     "vocabulary": {
         "title": "AI Vocabulary Insights",
         "subtitle": "Key words extracted from the video with detailed definitions",
-        "word": "word"
+        "word": "word",
+        "remembered": "Remembered",
+        "uncertain": "Uncertain",
+        "forgotten": "Forgotten"
     },
     "transcript": {
         "noTranscript": "No transcript available"
@@ -52,7 +108,21 @@
         "saveAndClose": "Save & Close"
     },
     "videoLibrary": {
-        "noVideos": "No videos in this category"
+        "noVideos": "No videos in this category",
+        "allCategories": "All Categories",
+        "filters": "Filters",
+        "categories": {
+            "all": "All",
+            "technology": "Technology",
+            "business": "Business",
+            "culture": "Culture",
+            "food": "Food & Culinary",
+            "education": "Education",
+            "travel": "Travel",
+            "art": "Art & Design",
+            "wellness": "Wellness",
+            "engineering": "Engineering"
+        }
     },
     "toast": {
         "jumpingTo": "Jumping to timestamp",
