@@ -102,7 +102,7 @@ export function LevelsModal({ isOpen, onClose }: LevelsModalProps) {
                                                         <span>{Math.floor(progress.experiencePoints)} XP</span>
                                                         <span>
                                                             {levelConfig.level < LEVEL_CONFIG.length
-                                                                ? `${LEVEL_CONFIG[levelConfig.level].xpRequired.toLocaleString()} XP`
+                                                                ? `${LEVEL_CONFIG[levelConfig.level as 0]?.xpRequired.toLocaleString()} XP`
                                                                 : 'MAX'
                                                             }
                                                         </span>
@@ -114,7 +114,7 @@ export function LevelsModal({ isOpen, onClose }: LevelsModalProps) {
                                                                 width: `${levelConfig.level < LEVEL_CONFIG.length
                                                                     ? Math.min(
                                                                         ((progress.experiencePoints - levelConfig.xpRequired) /
-                                                                            (LEVEL_CONFIG[levelConfig.level].xpRequired - levelConfig.xpRequired)) * 100,
+                                                                            ((LEVEL_CONFIG[levelConfig.level as 0]?.xpRequired ?? 0) - levelConfig.xpRequired)) * 100,
                                                                         100
                                                                     )
                                                                     : 100

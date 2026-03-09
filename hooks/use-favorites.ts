@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 
 // Types of items that can be favorited
 export type FavoriteType = 'video' | 'sentence' | 'word'
@@ -21,36 +21,59 @@ interface FavoritesState {
 
 const STORAGE_KEY = 'lingolens-favorites'
 
-export function useFavorites() {
-    const [favorites, setFavorites] = useState<FavoritesState>({
-        videos: [],
-        sentences: [],
-        words: []
-    })
-    const [isLoaded, setIsLoaded] = useState(false)
+const DEFAULT_STATE: FavoritesState = { videos: [], sentences: [], words: [] }
 
-    // Load from localStorage on mount
+async function fetchFavorites(): Promise<FavoritesState | null> {
+    try {
+        const res = await fetch('/api/user/favorites')
+        if (!res.ok) return null
+        const data = await res.json()
+        return (data.videos || data.sentences || data.words) ? data : null
+    } catch {
+        return null
+    }
+}
+
+async function saveFavoritesToApi(data: FavoritesState): Promise<void> {
+    try {
+        await fetch('/api/user/favorites', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        })
+    } catch { /* silent fail, data saved locally */ }
+}
+
+export function useFavorites() {
+    const [favorites, setFavorites] = useState<FavoritesState>(DEFAULT_STATE)
+    const [isLoaded, setIsLoaded] = useState(false)
+    const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+    // Load from API on mount, fall back to localStorage
     useEffect(() => {
-        try {
-            const stored = localStorage.getItem(STORAGE_KEY)
-            if (stored) {
-                setFavorites(JSON.parse(stored))
+        async function load() {
+            const apiData = await fetchFavorites()
+            if (apiData) {
+                setFavorites(apiData)
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(apiData))
+            } else {
+                try {
+                    const stored = localStorage.getItem(STORAGE_KEY)
+                    if (stored) setFavorites(JSON.parse(stored))
+                } catch { /* ignore */ }
             }
-        } catch (error) {
-            console.error('Failed to load favorites:', error)
-        } finally {
             setIsLoaded(true)
         }
+        load()
     }, [])
 
     // Persistence helper
     const saveFavorites = (newState: FavoritesState) => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(newState))
-            setFavorites(newState)
-        } catch (error) {
-            console.error('Failed to save favorites:', error)
-        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(newState))
+        setFavorites(newState)
+        // Debounced API save
+        if (saveTimer.current) clearTimeout(saveTimer.current)
+        saveTimer.current = setTimeout(() => saveFavoritesToApi(newState), 1000)
     }
 
     // Toggle favorite status

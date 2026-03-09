@@ -50,6 +50,7 @@
         "scheduledMessage": "您的卡片已安排在未来复习。",
         "nextReviews": "下次复习：",
         "cardsScheduled": "{{count}} 张卡片已计划",
+        "cardsScheduled_plural": "{{count}} 张卡片已计划",
         "studyAllAnyway": "全部复习 ({{count}} 张卡片)",
         "backToFavorites": "返回收藏夹",
         "sessionComplete": "本轮完成！",

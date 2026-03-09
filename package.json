@@ -18,15 +18,19 @@
     "clean-auto-subs": "tsx scripts/clean-auto-subs.ts",
     "generate-descriptions": "tsx scripts/generate-descriptions.ts",
     "generate-thumbnails": "tsx scripts/generate-thumbnails.ts",
-    "check-content": "tsx scripts/check-content.ts"
+    "check-content": "tsx scripts/check-content.ts",
+    "create-admin": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^12.6.2",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.24.10",
     "glob": "^11.0.0",
+    "jose": "^6.2.1",
     "lucide-react": "^0.468.0",
     "next": "^15.1.6",
     "openai": "^6.15.0",
@@ -35,6 +39,8 @@
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/better-sqlite3": "^7.6.13",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.1",
