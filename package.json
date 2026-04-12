@@ -19,7 +19,8 @@
     "generate-descriptions": "tsx scripts/generate-descriptions.ts",
     "generate-thumbnails": "tsx scripts/generate-thumbnails.ts",
     "check-content": "tsx scripts/check-content.ts",
-    "create-admin": "tsx scripts/create-admin.ts"
+    "create-admin": "tsx scripts/create-admin.ts",
+    "reset-password": "tsx scripts/reset-password.ts"
   },
   "dependencies": {
     "@google/generative-ai": "^0.21.0",

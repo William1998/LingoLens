@@ -59,6 +59,19 @@ function runMigrations(db: Database.Database) {
             updated_at TEXT NOT NULL DEFAULT (datetime('now'))
         )
     `)
+
+    // User preferences table (theme, onboarding choices)
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS user_preferences (
+            user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+            theme TEXT NOT NULL DEFAULT 'light',
+            difficulty TEXT NOT NULL DEFAULT 'intermediate',
+            daily_goal INTEGER NOT NULL DEFAULT 30,
+            interested_categories TEXT NOT NULL DEFAULT '[]',
+            onboarding_completed INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    `)
 }
 
 // Typed query helpers
@@ -70,6 +83,16 @@ export interface DbUser {
     role: 'admin' | 'user'
     is_active: number
     created_at: string
+}
+
+export interface DbUserPreferences {
+    user_id: number
+    theme: string
+    difficulty: string
+    daily_goal: number
+    interested_categories: string
+    onboarding_completed: number
+    updated_at: string
 }
 
 export function getUserByUsername(username: string): DbUser | undefined {
@@ -135,3 +158,43 @@ export function setUserFavorites(userId: number, data: string): void {
         ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at
     `).run(userId, data)
 }
+
+export function getUserPreferences(userId: number): DbUserPreferences | null {
+    const db = getDb()
+    return db.prepare('SELECT * FROM user_preferences WHERE user_id = ?').get(userId) as DbUserPreferences | null
+}
+
+export function setUserPreferences(userId: number, prefs: Partial<Omit<DbUserPreferences, 'user_id' | 'updated_at'>>): void {
+    const db = getDb()
+    const existing = getUserPreferences(userId)
+
+    if (!existing) {
+        db.prepare(`
+            INSERT INTO user_preferences (user_id, theme, difficulty, daily_goal, interested_categories, onboarding_completed, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
+        `).run(
+            userId,
+            prefs.theme ?? 'light',
+            prefs.difficulty ?? 'intermediate',
+            prefs.daily_goal ?? 30,
+            prefs.interested_categories ?? '[]',
+            prefs.onboarding_completed ?? 0
+        )
+    } else {
+        const updates: string[] = []
+        const values: (string | number)[] = []
+
+        if (prefs.theme !== undefined) { updates.push('theme = ?'); values.push(prefs.theme) }
+        if (prefs.difficulty !== undefined) { updates.push('difficulty = ?'); values.push(prefs.difficulty) }
+        if (prefs.daily_goal !== undefined) { updates.push('daily_goal = ?'); values.push(prefs.daily_goal) }
+        if (prefs.interested_categories !== undefined) { updates.push('interested_categories = ?'); values.push(prefs.interested_categories) }
+        if (prefs.onboarding_completed !== undefined) { updates.push('onboarding_completed = ?'); values.push(prefs.onboarding_completed) }
+
+        if (updates.length > 0) {
+            updates.push("updated_at = datetime('now')")
+            values.push(userId)
+            db.prepare(`UPDATE user_preferences SET ${updates.join(', ')} WHERE user_id = ?`).run(...values)
+        }
+    }
+}
+

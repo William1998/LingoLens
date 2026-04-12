@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Star, Search, X } from "lucide-react"
+import { Star, Search, X, Settings } from "lucide-react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { LanguageToggle } from "@/components/language-toggle"
@@ -114,6 +115,14 @@ export function Header({ onFavoritesClick, onHomeClick, showSearch, searchQuery 
 
                     <LanguageToggle />
                     <ThemeToggle />
+                    <Link
+                        href="/settings"
+                        className="rounded-md p-2 transition-colors hover:bg-secondary text-muted-foreground hover:text-foreground"
+                        aria-label="Settings"
+                        title="Settings · 设置"
+                    >
+                        <Settings className="h-5 w-5" />
+                    </Link>
                     {onFavoritesClick && (
                         <Button
                             variant="default"

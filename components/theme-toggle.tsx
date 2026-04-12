@@ -1,47 +1,64 @@
 "use client"
 
-import { Moon, Sun } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useTheme, THEMES } from "@/contexts/theme-context"
+import { Palette } from "lucide-react"
+import { useState, useRef, useEffect } from "react"
 
 export function ThemeToggle() {
-    const [theme, setTheme] = useState<"light" | "dark">("light")
+    const { theme, setTheme } = useTheme()
+    const [isOpen, setIsOpen] = useState(false)
+    const menuRef = useRef<HTMLDivElement>(null)
 
+    // Close on outside click
     useEffect(() => {
-        // Check for saved theme preference or default to light mode
-        const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null
-        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
-
-        const initialTheme = savedTheme || (prefersDark ? "dark" : "light")
-        setTheme(initialTheme)
-
-        if (initialTheme === "dark") {
-            document.documentElement.classList.add("dark")
+        function handleClick(e: MouseEvent) {
+            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+                setIsOpen(false)
+            }
         }
+        document.addEventListener('mousedown', handleClick)
+        return () => document.removeEventListener('mousedown', handleClick)
     }, [])
 
-    const toggleTheme = () => {
-        const newTheme = theme === "light" ? "dark" : "light"
-        setTheme(newTheme)
-        localStorage.setItem("theme", newTheme)
-
-        if (newTheme === "dark") {
-            document.documentElement.classList.add("dark")
-        } else {
-            document.documentElement.classList.remove("dark")
-        }
-    }
+    const current = THEMES.find(t => t.id === theme) || THEMES[0]
 
     return (
-        <button
-            onClick={toggleTheme}
-            className="rounded-md p-2 transition-colors hover:bg-secondary"
-            aria-label="Toggle theme"
-        >
-            {theme === "light" ? (
-                <Moon className="h-5 w-5" />
-            ) : (
-                <Sun className="h-5 w-5" />
+        <div className="relative" ref={menuRef}>
+            <button
+                onClick={() => setIsOpen(v => !v)}
+                className="rounded-md p-2 transition-colors hover:bg-secondary flex items-center gap-1.5"
+                aria-label="Change theme"
+                title={`Theme: ${current.label}`}
+            >
+                <span className="text-base">{current.emoji}</span>
+                <Palette className="h-4 w-4 hidden sm:block" />
+            </button>
+
+            {isOpen && (
+                <div className="absolute right-0 top-full mt-2 w-48 rounded-xl border border-border shadow-xl z-50 py-1 overflow-hidden"
+                style={{ backgroundColor: 'rgb(var(--background))' }}
+            >
+                    {THEMES.map(t => (
+                        <button
+                            key={t.id}
+                            onClick={() => { setTheme(t.id); setIsOpen(false) }}
+                            className={`
+                                w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors
+                                ${theme === t.id ? 'bg-primary/10 text-primary font-medium' : 'hover:bg-muted'}
+                            `}
+                        >
+                            <span
+                                className="w-5 h-5 rounded-md border shadow-sm flex items-center justify-center text-xs"
+                                style={{ backgroundColor: t.preview.bg, borderColor: t.preview.accent }}
+                            >
+                                {t.emoji}
+                            </span>
+                            <span>{t.label}</span>
+                            <span className="text-muted-foreground text-xs ml-auto">{t.labelZh}</span>
+                        </button>
+                    ))}
+                </div>
             )}
-        </button>
+        </div>
     )
 }

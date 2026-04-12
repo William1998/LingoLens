@@ -14,6 +14,7 @@ interface VideoLibraryProps {
     difficulty: DifficultyFilter
     watched: WatchedFilter
     length: LengthFilter
+    interestedCategories?: string[] // User's preferred topics from onboarding
     onVideoSelect?: (video: VideoMetadata) => void // Optional for backward compatibility
 }
 
@@ -24,6 +25,7 @@ export function VideoLibrary({
     difficulty,
     watched,
     length,
+    interestedCategories = [],
     onVideoSelect
 }: VideoLibraryProps) {
     const [watchedVideos, setWatchedVideos] = useState<Set<string>>(new Set())
@@ -38,7 +40,7 @@ export function VideoLibrary({
 
     // Filter videos by all criteria
     const filteredVideos = useMemo(() => {
-        return videos.filter(video => {
+        const filtered = videos.filter(video => {
             // Category filter
             const matchesCategory = selectedCategories.includes('all') || selectedCategories.includes(video.category)
 
@@ -66,7 +68,18 @@ export function VideoLibrary({
 
             return matchesCategory && matchesSearch && matchesDifficulty && matchesWatched && matchesLength
         })
-    }, [videos, selectedCategories, searchQuery, difficulty, watched, length, watchedVideos])
+
+        // Prioritize user's interested categories (sort to top)
+        if (interestedCategories.length > 0) {
+            filtered.sort((a, b) => {
+                const aInterested = interestedCategories.includes(a.category) ? 0 : 1
+                const bInterested = interestedCategories.includes(b.category) ? 0 : 1
+                return aInterested - bInterested
+            })
+        }
+
+        return filtered
+    }, [videos, selectedCategories, searchQuery, difficulty, watched, length, watchedVideos, interestedCategories])
 
     return (
         <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-6">

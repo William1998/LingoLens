@@ -19,6 +19,7 @@ import { useI18n } from "@/contexts/i18n-context"
 import { useRepeatMode } from "@/hooks/use-repeat-mode"
 import { useFavorites } from "@/hooks/use-favorites"
 import { useUserProgress } from "@/hooks/use-user-progress"
+import { useUserPreferences } from "@/hooks/use-user-preferences"
 
 export default function Home() {
     const router = useRouter()
@@ -36,6 +37,7 @@ export default function Home() {
 
     const videos = getAllVideos()
     const { addWatchTime, completeVideo } = useUserProgress()
+    const { preferences } = useUserPreferences()
 
     //  Watch time tracking
     const lastTimeUpdate = useRef<number>(0)
@@ -276,6 +278,7 @@ export default function Home() {
                 difficulty={difficulty}
                 watched={watched}
                 length={length}
+                interestedCategories={preferences.interestedCategories}
                 onVideoSelect={handleVideoSelect}
             />
         </div>
